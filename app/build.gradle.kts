@@ -79,6 +79,11 @@ android {
         }
     }
 
+    // Compress the native libraries so one APK can serve all supported TV processors.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
