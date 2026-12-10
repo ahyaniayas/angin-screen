@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -619,6 +620,20 @@ private fun OverviewContent(
         if (tv) startFocus.requestFocus()
     }
 
+    val showVideo = state == ServerState.RUNNING && (mirroringActive || idlePreview)
+    val background = when {
+        tv && !showAudioMode && showVideo -> SolidColor(Color.Black)
+        tv && !showAudioMode -> Brush.linearGradient(
+            listOf(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.primaryContainer)
+        )
+        else -> SolidColor(MaterialTheme.colorScheme.surfaceVariant)
+    }
+    val messageColor = if (tv && !showAudioMode && showVideo) {
+        Color.White
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         // content area
         Box(
@@ -627,7 +642,7 @@ private fun OverviewContent(
                 .weight(1f)
                 .padding(16.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(background),
             contentAlignment = Alignment.Center
         ) {
             val connecting = state == ServerState.RUNNING && connections > 0 &&
@@ -635,17 +650,25 @@ private fun OverviewContent(
             if (showAudioMode && state == ServerState.RUNNING && connections > 0) {
                 NowPlayingContent(viewModel)
             } else {
-                if (state == ServerState.RUNNING && (mirroringActive || idlePreview)) {
+                if (showVideo) {
                     video()
                 }
                 if (state != ServerState.RUNNING || connections == 0) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = if (connections > 0) Icons.Default.CastConnected else Icons.Default.Cast,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                        )
+                        if (tv) {
+                            Image(
+                                painter = painterResource(R.mipmap.angin_legacy_icon),
+                                contentDescription = null,
+                                modifier = Modifier.size(56.dp)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = if (connections > 0) Icons.Default.CastConnected else Icons.Default.Cast,
+                                contentDescription = null,
+                                modifier = Modifier.size(64.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = if (grant) stringResource(R.string.local_network_desc) else when (state) {
@@ -654,7 +677,8 @@ private fun OverviewContent(
                                 ServerState.ERROR -> stringResource(R.string.error_starting_server)
                             },
                             style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (tv && !showVideo) MaterialTheme.colorScheme.onSurface else messageColor,
+                            fontWeight = if (tv) FontWeight.SemiBold else null,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 24.dp)
                         )
@@ -662,10 +686,10 @@ private fun OverviewContent(
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = stringResource(R.string.mirroring_hint),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = if (tv) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                                color = messageColor,
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 32.dp)
+                                modifier = Modifier.widthIn(max = 580.dp).padding(horizontal = 24.dp)
                             )
                         }
                     }
@@ -673,7 +697,7 @@ private fun OverviewContent(
                     Text(
                         text = stringResource(R.string.waiting_for_playback),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        color = messageColor
                     )
                 }
                 if (state == ServerState.RUNNING && mirroringActive) {
@@ -681,13 +705,13 @@ private fun OverviewContent(
                         IconButton(onClick = onPip, modifier = Modifier.dpadFocus()) {
                             Icon(
                                 painterResource(R.drawable.ic_pip), contentDescription = stringResource(R.string.cd_pip),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                tint = messageColor
                             )
                         }
                         IconButton(onClick = onFullscreen, modifier = Modifier.dpadFocus()) {
                             Icon(
                                 Icons.Default.Fullscreen, contentDescription = stringResource(R.string.cd_fullscreen),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                tint = messageColor
                             )
                         }
                     }
@@ -712,7 +736,7 @@ private fun OverviewContent(
                     Text(
                         text = videoResolution,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        color = messageColor
                     )
                 }
             }

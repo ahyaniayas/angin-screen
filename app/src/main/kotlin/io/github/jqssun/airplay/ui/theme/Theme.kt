@@ -12,16 +12,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import io.github.jqssun.airplay.ui.isTv
 
-private val TvColorScheme = darkColorScheme(
-    primary = Color(0xFFA6EFDA),
-    onPrimary = Color(0xFF102320),
-    secondaryContainer = Color(0xFF2E5148),
-    onSecondaryContainer = Color(0xFFF4FAF6),
-    background = Color(0xFF0A1513),
-    surface = Color(0xFF102320),
-    surfaceVariant = Color(0xFF203B34),
-    onSurface = Color(0xFFF4FAF6),
-    onSurfaceVariant = Color(0xFFCEDED8),
+private val TvColorScheme = lightColorScheme(
+    primary = Color(0xFF0758D0),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFDAEEFF),
+    onPrimaryContainer = Color(0xFF102549),
+    inversePrimary = Color(0xFF8CCBFF),
+    secondary = Color(0xFF425D7B),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFD9ECFF),
+    onSecondaryContainer = Color(0xFF102549),
+    tertiary = Color(0xFF1C6682),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDAF5FF),
+    onTertiaryContainer = Color(0xFF133C51),
+    background = Color(0xFFF5FBFF),
+    onBackground = Color(0xFF102549),
+    surface = Color(0xFFF5FBFF),
+    onSurface = Color(0xFF102549),
+    surfaceVariant = Color(0xFFE1F2FF),
+    onSurfaceVariant = Color(0xFF425D7B),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF0F9FF),
+    surfaceContainer = Color(0xFFEAF6FF),
+    surfaceContainerHigh = Color(0xFFE4F2FF),
+    surfaceContainerHighest = Color(0xFFDCEEFF),
+    outline = Color(0xFF607C98),
+    outlineVariant = Color(0xFFCDDFED),
 )
 
 @Composable
