@@ -104,6 +104,10 @@ fun MainScreen(
     val videoPlaybackActive by viewModel.videoPlaybackActive.collectAsState()
     val videoSessionPending by viewModel.videoSessionPending.collectAsState()
     val mirroringActive by viewModel.mirroringActive.collectAsState()
+    val developerOptions by viewModel.pref(Prefs.DEVELOPER_OPTIONS).collectAsState()
+    LaunchedEffect(developerOptions) {
+        if (!developerOptions && tab == Tab.LOGS) tab = Tab.OVERVIEW
+    }
     val autoFullscreen by viewModel.pref(Prefs.AUTO_FULLSCREEN).collectAsState()
 
     // don't use movableContentOf: moving AndroidView across subcomposition boundaries makes it crash on reparent
@@ -525,7 +529,7 @@ fun MainScreen(
                         onClick = { tab = Tab.OVERVIEW }
                     )
                     NavigationBar {
-                        Tab.entries.forEach { t ->
+                        Tab.entries.filter { it != Tab.LOGS || developerOptions }.forEach { t ->
                             NavigationBarItem(
                                 selected = tab == t,
                                 onClick = { tab = t },
@@ -649,11 +653,21 @@ private fun OverviewContent(
                                 ServerState.RUNNING -> stringResource(R.string.waiting_for_connection)
                                 ServerState.ERROR -> stringResource(R.string.error_starting_server)
                             },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 24.dp)
                         )
+                        if (state == ServerState.RUNNING) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.mirroring_hint),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 32.dp)
+                            )
+                        }
                     }
                 } else if (connecting) {
                     Text(
@@ -733,7 +747,11 @@ private fun OverviewContent(
                         )
                         Text(
                             text = if (grant) stringResource(R.string.local_network_label) else when (state) {
-                                ServerState.RUNNING -> stringResource(R.string.connected_count, connections)
+                                ServerState.RUNNING -> if (connections == 0) {
+                                    stringResource(R.string.ready_status)
+                                } else {
+                                    stringResource(R.string.connected_count, connections)
+                                }
                                 ServerState.ERROR -> stringResource(R.string.error_label)
                                 ServerState.STOPPED -> stringResource(R.string.stopped_label)
                             },

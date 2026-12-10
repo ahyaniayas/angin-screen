@@ -95,13 +95,6 @@ fun SettingsScreen(viewModel: MainViewModel) {
             onCommit = { viewModel.set(Prefs.SERVER_NAME, it) }
         )
 
-        SettingTextField(
-            label = stringResource(R.string.setting_server_port),
-            value = serverPort.toString(),
-            onCommit = { viewModel.set(Prefs.SERVER_PORT, it.toInt()) },
-            range = Prefs.SERVER_PORT.range
-        )
-
         SettingSwitch(
             title = stringResource(R.string.setting_boot_auto_start),
             description = stringResource(R.string.setting_boot_auto_start_desc),
@@ -117,17 +110,6 @@ fun SettingsScreen(viewModel: MainViewModel) {
         )
 
         SectionHeader(stringResource(R.string.section_connection))
-
-        SettingSegmented(
-            title = stringResource(R.string.setting_discovery),
-            summary = stringResource(if (usbOnly) R.string.setting_discovery_usb_desc else R.string.setting_discovery_all_desc),
-            value = usbOnly,
-            options = listOf(
-                false to stringResource(R.string.chip_all_networks),
-                true to stringResource(R.string.chip_usb_only),
-            ),
-            onValueChange = { viewModel.set(Prefs.USB_ONLY, it) }
-        )
 
         SettingSwitch(
             title = stringResource(R.string.setting_require_pin),
@@ -250,6 +232,24 @@ fun SettingsScreen(viewModel: MainViewModel) {
         )
 
         if (developerOptions) {
+            SettingTextField(
+                label = stringResource(R.string.setting_server_port),
+                value = serverPort.toString(),
+                onCommit = { viewModel.set(Prefs.SERVER_PORT, it.toInt()) },
+                range = Prefs.SERVER_PORT.range
+            )
+
+            SettingSegmented(
+                title = stringResource(R.string.setting_discovery),
+                summary = stringResource(if (usbOnly) R.string.setting_discovery_usb_desc else R.string.setting_discovery_all_desc),
+                value = usbOnly,
+                options = listOf(
+                    false to stringResource(R.string.chip_all_networks),
+                    true to stringResource(R.string.chip_usb_only),
+                ),
+                onValueChange = { viewModel.set(Prefs.USB_ONLY, it) }
+            )
+
             SettingSwitch(
                 title = stringResource(R.string.setting_auto_start),
                 description = stringResource(R.string.setting_auto_start_desc),

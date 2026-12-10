@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_overview">Beranda</string>
+    <string name="tab_settings">Pengaturan</string>
+    <string name="server_stopped">Penerima dijeda</string>
+    <string name="waiting_for_connection">Siap menerima layar</string>
+    <string name="mirroring_hint">Buka Pusat Kontrol → Pencerminan Layar di perangkat Apple, lalu pilih TV ini. Pastikan kedua perangkat terhubung ke jaringan yang sama.</string>
+    <string name="ready_status">Tersedia di jaringan lokal</string>
+    <string name="error_starting_server">Penerima gagal dimulai</string>
+    <string name="connected_count">%d terhubung</string>
+    <string name="btn_start">Mulai</string>
+    <string name="btn_stop">Jeda</string>
+    <string name="dialog_pin_title">PIN AirPlay</string>
+    <string name="setting_server_name">Nama TV</string>
+    <string name="setting_require_pin">Minta PIN</string>
+</resources>

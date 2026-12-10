@@ -1,93 +1,49 @@
-# AirPlay Receiver for Android
+# Angin Screen
 
-[![Stars](https://img.shields.io/github/stars/jqssun/android-airplay-server)](https://github.com/jqssun/android-airplay-server)
-[![GitHub](https://img.shields.io/github/downloads/jqssun/android-airplay-server/total?label=GitHub&logo=GitHub)](https://github.com/jqssun/android-airplay-server/releases)
-[![license](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/jqssun/android-airplay-server/blob/main/LICENSE)
-[![build](https://img.shields.io/github/actions/workflow/status/jqssun/android-airplay-server/apk.yml?label=build)](https://github.com/jqssun/android-airplay-server/actions/workflows/apk.yml)
-[![release](https://img.shields.io/github/v/release/jqssun/android-airplay-server)](https://github.com/jqssun/android-airplay-server/releases)
+Penerima AirPlay gratis dan open-source untuk Google TV dan Android TV.
+Buka Angin Screen di TV, lalu pilih nama TV dari **Pusat Kontrol → Pencerminan Layar** di iPhone, iPad, atau Mac. Kedua perangkat harus berada di jaringan lokal yang sama.
 
-A fully featured free and open-source implementation of AirPlay for Android that turns your device into an AirPlay-compatible display and speaker, based on [UxPlay](https://github.com/FDH2/UxPlay). It is the first open-source AirPlay 2 receiver for Android and Android TV, and works with iOS/iPadOS, macOS devices as well as other sender implementations.
+## Pasang langsung dari TV
 
-[<img height="48" alt="Get it on Google Play" src="https://jqssun.github.io/images/badges/google-play-store.svg">](https://play.google.com/store/apps/details?id=io.github.jqssun.airplay)
-[<img height="48" alt="Get it on F-Droid" src="https://jqssun.github.io/images/badges/fdroid.svg">](https://f-droid.org/packages/io.github.jqssun.airplay)
-[<img height="48" alt="Get it on GitHub" src="https://jqssun.github.io/images/badges/github.svg">](https://github.com/jqssun/android-airplay-server/releases/latest)
+1. Di Google Play pada TV, pasang [Downloader by AFTVnews](https://play.google.com/store/apps/details?id=com.esaba.downloader).
+2. Buka Downloader, masukkan `ahyaniayas.github.io/angin-screen`, lalu pilih **Unduh APK**.
+3. Jika Android meminta izin, aktifkan instalasi dari sumber ini untuk Downloader. Instal dan buka Angin Screen.
 
-<video loop src='https://github.com/user-attachments/assets/79ed7c0c-0102-43cc-8816-4f00ce6a4199' alt="demo" width="200" style="display: block; margin: auto;"></video>
+[Unduh APK terbaru](https://github.com/ahyaniayas/angin-screen/releases/latest/download/angin-screen.apk) · [Rilis dan kode sumber](https://github.com/ahyaniayas/angin-screen/releases)
 
-## Compatibility
+APK universal ini menargetkan Google TV dan Android TV berbasis Android 6.0/API 23 ke atas, dengan ABI ARM 32-bit, ARM 64-bit, dan x86-64. Kecocokan decoding dan jaringan bergantung pada perangkat. Video yang dilindungi DRM tidak didukung.
 
-- Android 7.0+, including Android TV
-- AirPlay devices on the same subnet, including iOS/iPadOS, macOS devices, or other sender implementations
+## Gunakan
 
-## Features
+- Penerima aktif saat aplikasi dibuka. Pilih **Angin Screen** di daftar **Pencerminan Layar**, lalu masukkan PIN yang tampil di TV jika diminta.
+- Gunakan remote TV untuk menjeda penerima atau mengganti namanya lewat **Pengaturan**.
+- Mirroring memakai decoder video Android dan menyertakan audio. Layar mengikuti rasio konten sumber.
+- Jika TV tidak muncul, periksa jaringan kedua perangkat. Jaringan tamu atau konfigurasi router yang mengisolasi perangkat dapat memblokir penemuan TV.
 
-- Screen mirroring with H.264 and H.265 (HEVC) video decoding
-- Audio streaming with AAC-ELD, AAC-LC and ALAC audio decoding
-- Video playback with support for HLS, downloads, and remote controls
-- Music playback with track information, cover art, and remote controls
-- Support for Android TV with directional pad navigation and seeking controls
-- Support for Picture-in-Picture, automatic resolution and mode switching
-- Optional PIN authentication
-- Video resolution, overscan, and frame rate control
-- Audio latency control and support for software decoder fallback
-- Debug overlay with real-time statistics (FPS, bitrate, codec, resolution, frame count, audio volume, etc.)
-- Android native media session integration with notification controls
-- Wired secondary display for macOS/iPadOS devices over USB tethering
+## Bangun dari sumber
 
-> [!WARNING]
-> DRM content (e.g. from the Apple TV application) is not supported.
+Gunakan JDK 21, SDK Android 37.0, Build Tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1, dan Git. Build native memerlukan Python 3, Perl, patch, dan make.
 
-## Configure from ADB
-
-On devices without a display, settings can also be changed over ADB. The receiver is protected by `android.permission.DUMP` so regular installed apps cannot change them. Values are passed as text using `--es`. Using `adb shell`:
-
-```bash
-export KEY="server_name" VALUE="Speaker"
-am broadcast -n io.github.jqssun.airplay/.SettingsReceiver -a io.github.jqssun.airplay.SET_SETTING --es key "$KEY" --es value "$VALUE"
-```
-
-To list all settings with their current values as JSON:
-
-```bash
-am start -n io.github.jqssun.airplay/.MainActivity
-am broadcast -n io.github.jqssun.airplay/.SettingsReceiver -a io.github.jqssun.airplay.LIST_SETTINGS
-```
-
-## Implementation
-
-This application uses the C-based [UxPlay](https://github.com/FDH2/UxPlay) library to implement the AirPlay/RAOP protocol, with a JNI bridge to the Android application layer. Audio can be decoded via MediaCodec or a software ALAC decoder, while mirroring video is decoded via MediaCodec and rendered to a SurfaceView. HLS sessions are served through a local playlist proxy.
-
-When using USB tethering, the Android device can act as a reliable secondary display over a wired connection. Apple devices natively support USB tethering over CDC-NCM, so on Android devices that default to RNDIS, you may need to switch to CDC-NCM over ADB:
-
-```bash
-adb shell settings put global tether_force_usb_functions 1
-```
-
-```mermaid
-flowchart LR
-    AppleDevice["Apple Device (Sender)"]
-    UxPlay["UxPlay (C/JNI)<br/>RAOP + mDNS<br/>FairPlay + HLS"]
-    AndroidApp["Android (Receiver)<br/>MediaCodec + AudioTrack<br/>ExoPlayer (HLS)"]
-
-    AppleDevice -- "RAOP / HLS" --> UxPlay
-    UxPlay --> AndroidApp
-```
-
-CMake is used for native C/C++ components under [`app/src/main/cpp`](app/src/main/cpp). Submodules must be initialized before building. 
-
-```bash
+```sh
 git submodule update --init --recursive
-./gradlew assembleDebug
+./gradlew :app:assembleDebug
 ```
 
-Check out the [CI](https://github.com/jqssun/android-airplay-server/blob/main/.github/workflows/apk.yml) for more details on reproducible builds.
+Arsip `angin-screen-source.tar.gz` di setiap rilis sudah menyertakan sumber native dari semua submodule beserta arsip OpenSSL 3.4.4. Langsung jalankan Gradle setelah mengekstraknya. Gradle tetap mengambil dependensi Android dari repositori Maven yang tercantum di proyek.
 
-## Credits
+### Buat rilis
 
-- [UxPlay](https://github.com/FDH2/UxPlay) for the AirPlay/RAOP server implementation
-- [FFmpeg](https://ffmpeg.org) for the lossless audio decoder
-- [Next Player](https://github.com/anilbeesetti/nextplayer) for the video player
+Bangun APK release, tandatangani dengan kunci rilis Angin Screen, lalu pasangkan APK dan arsip sumber dari commit yang sama di GitHub Releases. Pertahankan nama aset `angin-screen.apk` agar tautan TV tetap berfungsi.
 
----
+```sh
+./gradlew :app:assembleRelease
+# Ekspor ANDROID_HOME, ANGIN_KEYSTORE, dan ANGIN_KEYSTORE_PASSWORD.
+./scripts/sign-release.sh
+./scripts/package-source.sh dist/angin-screen-source.tar.gz
+```
 
-Disclaimer: This project is not affiliated with Apple Inc.
+## Lisensi
+
+[GNU GPL v3](LICENSE). Angin Screen adalah turunan [Android AirPlay Server](https://github.com/jqssun/android-airplay-server) karya jqssun dan para kontributor, berdasarkan commit `a46cca0a6a1274e9e33c0e750f0f1c1eb1d881ea`. Turunan ini dimodifikasi pada 10 Desember 2026. Receiver menggunakan [UxPlay](https://github.com/FDH2/UxPlay). Kredit upstream juga mencakup [FFmpeg](https://ffmpeg.org/) dan [Next Player](https://github.com/anilbeesetti/nextplayer).
+
+Angin Screen adalah proyek independen tanpa afiliasi dengan Apple.

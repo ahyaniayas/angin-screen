@@ -11,6 +11,8 @@ val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
 
+val patchedUxPlay = layout.buildDirectory.dir("patched-uxplay")
+
 val allAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
 
 android {
@@ -30,15 +32,16 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.jqssun.airplay"
+        applicationId = "io.github.ahyaniayas.anginscreen"
         minSdk = 23
         targetSdk = 37
-        versionCode = 36
-        versionName = "0.0.36"
+        versionCode = 1
+        versionName = "0.1.0"
 
         externalNativeBuild {
             cmake {
                 arguments += "-DANDROID_STL=c++_shared"
+                arguments += "-DANGIN_UXPLAY_DIR=${patchedUxPlay.get().asFile.absolutePath}"
                 arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
             }
         }
@@ -47,6 +50,7 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
         }
     }
 
@@ -56,6 +60,7 @@ android {
         }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
             ndk { abiFilters += allAbis }
@@ -90,25 +95,33 @@ android {
     }
 }
 
-tasks.register("applyUxplayPatches") {
+val uxPlayPatches = file("src/main/cpp/patches/UxPlay")
+val prepareUxPlay by tasks.registering(Sync::class) {
+    from("src/main/cpp/third_party/UxPlay") {
+        exclude(".git", ".github/**")
+    }
+    into(patchedUxPlay)
+    inputs.dir(uxPlayPatches)
     doLast {
-        fun git(vararg args: String): String {
-            val proc = ProcessBuilder("git", "-C", "$projectDir/src/main/cpp/third_party/UxPlay", *args)
-                .redirectErrorStream(true).start()
-            val out = proc.inputStream.bufferedReader().readText()
-            check(proc.waitFor() == 0) { "git ${args.joinToString(" ")} failed:\n$out" }
-            return out
+        check(destinationDir.resolve("lib/raop.c").isFile) {
+            "UxPlay is missing. Run git submodule update --init --recursive."
         }
-        val patches = file("src/main/cpp/patches/UxPlay").listFiles { f -> f.extension == "patch" }!!.sorted()
-        val touched = patches.flatMap { git("apply", "--numstat", it.path).trim().lines() }
-            .map { it.substringAfterLast("\t") }.distinct()
-        git("checkout", "--", *touched.toTypedArray())
-        patches.forEach { git("apply", "--unidiff-zero", it.path) }
+        uxPlayPatches.listFiles { file -> file.extension == "patch" }!!.sorted().forEach { patch ->
+            val process = ProcessBuilder("git", "apply", "--unidiff-zero", patch.absolutePath)
+                .directory(destinationDir)
+                .redirectErrorStream(true)
+                .apply {
+                    environment()["GIT_CEILING_DIRECTORIES"] = destinationDir.parentFile.absolutePath
+                }
+                .start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            check(process.waitFor() == 0) { "Could not apply ${patch.name}: $output" }
+        }
     }
 }
 
 tasks.configureEach {
-    if (name.startsWith("configureCMake")) dependsOn("applyUxplayPatches")
+    if (name.startsWith("configureCMake")) dependsOn(prepareUxPlay)
 }
 
 dependencies {

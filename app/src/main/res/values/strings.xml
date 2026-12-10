@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AirPlay Server</string>
+    <string name="app_name">Angin Screen</string>
 
     <!-- Notification -->
     <string name="notification_channel">AirPlay Service</string>
-    <string name="notification_title">AirPlay Server Running</string>
+    <string name="notification_title">Angin Screen is ready</string>
     <string name="notification_text">Accepting AirPlay connections</string>
     <string name="notification_pin_title">AirPlay PIN Required</string>
     <string name="notification_pin_text">PIN: %1$s</string>
@@ -17,7 +17,9 @@
 
     <!-- Overview -->
     <string name="server_stopped">Server stopped</string>
-    <string name="waiting_for_connection">Waiting for connection...</string>
+    <string name="waiting_for_connection">Ready to mirror</string>
+    <string name="mirroring_hint">On your Apple device, open Control Center → Screen Mirroring and select this TV. Keep both devices on the same network.</string>
+    <string name="ready_status">Available on your network</string>
     <string name="waiting_for_playback">Press start on the sender...</string>
     <string name="error_starting_server">Error starting server</string>
     <string name="connected_count">%d connected</string>
