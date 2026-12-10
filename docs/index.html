@@ -1,23 +1,87 @@
 <!doctype html>
 <html lang="id">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Unduh Angin Screen</title>
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #102320; color: #f4faf6; font: 20px/1.5 system-ui, sans-serif; }
-  main { width: min(85%, 30rem); padding: 2rem 0; }
-  h1 { line-height: 1.1; margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); }
-  p { margin: 1rem 0 1.5rem; }
-  a { color: #a6efda; }
-  a.download { display: inline-block; padding: .7rem 1.25rem; border-radius: .5rem; background: #a6efda; color: #102320; font-weight: bold; text-decoration: none; }
-  a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
-  small { display: block; margin-top: 1.5rem; }
-</style>
-<main>
-  <h1>Angin Screen</h1>
-  <p>Pencerminan layar Apple untuk Google TV dan Android TV.</p>
-  <a class="download" href="https://github.com/ahyaniayas/angin-screen/releases/latest/download/angin-screen.apk">Unduh APK</a>
-  <small><a href="https://github.com/ahyaniayas/angin-screen/releases">Rilis dan kode sumber</a></small>
-</main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf8ff">
+  <meta name="description" content="Angin Screen membuka Pencerminan Layar dari iPhone, iPad, dan Mac di Google TV dan Android TV. Unduh APK gratis dan open-source.">
+  <title>Angin Screen | Pencerminan layar Apple untuk TV</title>
+  <link rel="icon" type="image/png" href="assets/angin-icon.png">
+  <link rel="stylesheet" href="assets/screen.css">
+</head>
+<body>
+  <header class="site-header page-width">
+    <a class="brand" href="./">
+      <img src="assets/angin-icon.png" alt="" width="36" height="36">
+      <span>Angin Screen</span>
+    </a>
+    <nav aria-label="Navigasi utama">
+      <a href="#cara-pasang">Cara pasang</a>
+      <a href="https://github.com/ahyaniayas/angin-screen">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="page-width">
+    <section class="hero" aria-labelledby="judul">
+      <div class="hero-content">
+        <p class="platform">Untuk Google TV dan Android TV</p>
+        <h1 id="judul">Layar Apple.<br><span>Di TV kamu.</span></h1>
+        <p class="intro">Tampilkan layar dan suara iPhone, iPad, atau Mac dari menu Pencerminan Layar bawaan. Cukup sambungkan kedua perangkat ke jaringan Wi-Fi yang sama.</p>
+        <div class="hero-actions">
+          <a class="download" href="https://github.com/ahyaniayas/angin-screen/releases/latest/download/angin-screen.apk">
+            Unduh APK <span aria-hidden="true">↓</span>
+          </a>
+          <a class="text-action" href="#cara-pasang">Panduan instalasi <span aria-hidden="true">↘</span></a>
+        </div>
+        <p class="release-info">Gratis dan open-source</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit"></div>
+        <img src="assets/angin-icon.png" alt="" width="192" height="192">
+      </div>
+    </section>
+
+    <section class="installation" id="cara-pasang" aria-labelledby="judul-pasang">
+      <div>
+        <h2 id="judul-pasang">Pasang langsung dari TV</h2>
+        <p class="install-intro">Gunakan remote TV untuk mengunduh dan memasang Angin Screen.</p>
+      </div>
+
+      <ol class="install-steps">
+        <li>
+          <h3>Buka Downloader di TV</h3>
+          <p>Pasang <a href="https://play.google.com/store/apps/details?id=com.esaba.downloader">Downloader by AFTVnews</a> dari Google Play di TV.</p>
+        </li>
+        <li>
+          <h3>Unduh dan pasang Angin Screen</h3>
+          <p>Ketik <strong>ahyaniayas.github.io/angin-screen</strong> di Downloader, pilih <strong>Unduh APK</strong>, lalu ikuti petunjuk instalasi di TV.</p>
+        </li>
+        <li>
+          <h3>Pilih Angin Screen dari perangkat Apple</h3>
+          <p>Buka Angin Screen di TV. Di iPhone, iPad, atau Mac, buka <strong>Pusat Kontrol → Pencerminan Layar</strong>, lalu pilih <strong>Angin Screen</strong>. Masukkan PIN yang tampil di TV jika diminta.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="help" aria-labelledby="judul-bantuan">
+      <h2 id="judul-bantuan">Perlu bantuan?</h2>
+      <div>
+        <details>
+          <summary>Angin Screen belum muncul di Pencerminan Layar</summary>
+          <p>Pastikan aplikasi terbuka di TV dan kedua perangkat berada di jaringan yang sama. Coba gunakan jaringan utama jika Wi-Fi tamu memisahkan perangkat.</p>
+        </details>
+        <details>
+          <summary>TV meminta izin untuk memasang APK</summary>
+          <p>Buka pengaturan dari pesan yang tampil, aktifkan izin pemasangan untuk Downloader, lalu kembali ke APK yang diunduh.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-width">
+    <span>Angin Screen</span>
+    <a href="https://github.com/ahyaniayas/angin-screen/releases">Rilis dan kode sumber <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
 </html>

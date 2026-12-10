@@ -1,0 +1,232 @@
+:root {
+  color-scheme: light;
+  --canvas: #f5fbff;
+  --ink: #102549;
+  --secondary: #425d7b;
+  --blue: #0758d0;
+  --blue-strong: #0345a8;
+  --rule: #cddfed;
+  --focus: #0647ab;
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+a { color: var(--blue); text-underline-offset: .18em; }
+a:hover { color: var(--blue-strong); }
+
+a:focus, summary:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 5px;
+}
+
+img { display: block; max-width: 100%; }
+
+h1, h2, h3, p, ol { margin: 0; }
+.page-width { width: min(100% - 72px, 1200px); margin-inline: auto; }
+
+.site-header, .site-footer {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.site-header nav { display: flex; gap: clamp(12px, 3vw, 30px); align-items: center; }
+
+.site-header a, .site-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: .36em;
+  min-height: 44px;
+  text-decoration: none;
+  font-weight: 650;
+}
+
+.site-header nav a:hover, .site-footer a:hover { text-decoration: underline; }
+
+.site-header .brand {
+  gap: 10px;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+
+.brand img { width: 36px; height: 36px; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr .94fr;
+  gap: clamp(24px, 4.8vw, 72px);
+  align-items: center;
+  padding-block: clamp(24px, 4vw, 66px) clamp(42px, 6vw, 80px);
+}
+
+.platform {
+  color: var(--blue-strong);
+  font-size: clamp(.94rem, 1.4vw, 1.1rem);
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  font-size: clamp(3.2rem, 6.65vw, 6.75rem);
+  font-weight: 700;
+  line-height: .99;
+  letter-spacing: -.058em;
+}
+
+.hero h1 span { color: var(--blue); }
+
+.intro {
+  max-width: 33rem;
+  margin-top: 24px;
+  color: var(--secondary);
+  font-size: clamp(1.04rem, 1.7vw, 1.28rem);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 30px;
+}
+
+.download, .text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 53px;
+  gap: .65em;
+  font-weight: 700;
+}
+
+.download {
+  justify-content: space-between;
+  padding: .75rem 1.15rem;
+  min-width: 154px;
+  border-radius: 12px;
+  background: var(--blue);
+  color: white;
+  text-decoration: none;
+  transition: background .16s ease;
+}
+
+.download:hover { background: var(--blue-strong); color: white; }
+.text-action { text-decoration: none; }
+.text-action:hover { text-decoration: underline; }
+.release-info { color: var(--secondary); margin-top: 13px; font-size: .94rem; }
+
+.hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(340px, 42vw, 520px);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: clamp(22px, 4vw, 46px);
+  background: radial-gradient(ellipse at 75% 15%, #edfaff 4%, #c1eaff 36%, transparent 68%),
+    linear-gradient(155deg, #d9f3ff 3%, #91d5fb 55%, #277ce7 100%);
+}
+
+.hero-art::after {
+  content: "";
+  position: absolute;
+  width: 96%;
+  height: 32%;
+  bottom: -9%;
+  left: 28%;
+  transform: rotate(-29deg);
+  background: #edfaff;
+  opacity: .31;
+  filter: blur(39px);
+}
+
+.hero-art .orbit {
+  position: absolute;
+  inset: 12% 5%;
+  border: 1px solid #ffffffa6;
+  border-radius: 50%;
+  transform: rotate(-28deg) scaleX(1.12);
+}
+
+.hero-art img {
+  position: relative;
+  z-index: 1;
+  width: clamp(168px, 21vw, 250px);
+  height: auto;
+  transform: rotate(-9deg);
+  filter: drop-shadow(12px 32px 28px #003e9259);
+}
+
+.installation, .help {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
+  gap: 30px clamp(38px, 8vw, 110px);
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(38px, 6vw, 72px);
+}
+
+.installation { scroll-margin-top: 20px; }
+.installation h2, .help h2 {
+  font-size: clamp(2rem, 4vw, 3.55rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -.06em;
+}
+
+.install-intro { margin-top: 14px; max-width: 28rem; color: var(--secondary); font-size: 1.08rem; }
+.install-steps { padding-inline-start: 1.6rem; }
+.install-steps li { padding-left: .5rem; }
+.install-steps li + li { margin-top: 20px; }
+.install-steps li::marker { color: var(--blue); font-weight: 700; }
+.install-steps h3 { font-size: 1.13rem; letter-spacing: -.02em; }
+.install-steps p, .help details p { margin-top: 5px; color: var(--secondary); }
+.install-steps strong { color: var(--ink); overflow-wrap: anywhere; }
+
+details { border-bottom: 1px solid var(--rule); }
+details summary { padding-block: 12px; cursor: pointer; min-height: 48px; font-weight: 700; color: var(--ink); }
+details summary::marker { color: var(--blue); }
+.help details p { margin: 0 8px 16px 18px; }
+
+.site-footer { border-top: 1px solid var(--rule); font-size: .95rem; }
+.site-footer > span { font-weight: 700; }
+
+@media (max-width: 880px) {
+  .page-width { width: min(100% - 48px, 1200px); }
+  .hero { gap: 24px; }
+  .hero-art { height: clamp(300px, 49vw, 400px); }
+}
+
+@media (max-width: 680px) {
+  .page-width { width: calc(100% - 36px); }
+  .site-header { min-height: 64px; gap: 12px; }
+  .site-header .brand { font-size: 1.02rem; gap: 7px; }
+  .site-header .brand img { width: 30px; height: 30px; }
+  .site-header nav { font-size: .88rem; }
+  .hero { grid-template-columns: 1fr; }
+  .hero h1 { font-size: clamp(3.25rem, 11.8vw, 5.25rem); }
+  .hero-art { height: clamp(210px, 65vw, 360px); }
+  .hero-art img { width: clamp(126px, 34vw, 183px); }
+  .installation, .help { grid-template-columns: 1fr; gap: 18px; }
+}
+
+@media (max-width: 350px) {
+  .site-header nav a:first-child { display: none; }
+  .hero-actions { gap: 4px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .download { transition: none; }
+}
