@@ -122,12 +122,13 @@ Java_io_github_jqssun_airplay_bridge_NativeBridge_nativeStart(
         JNIEnv *env, jobject thiz, jlong handle, jint requestedPort) {
 
     server_ctx_t *ctx = (server_ctx_t *)(intptr_t)handle;
-    if (!ctx || !ctx->raop) return -1;
+    if (!ctx || !ctx->raop || requestedPort < 0 || requestedPort > 65535) return -1;
 
-    unsigned short port = (unsigned short)(requestedPort > 0 ? requestedPort : 7000);
+    // A zero port lets bind() pick a free port on the receiver socket itself.
+    unsigned short port = static_cast<unsigned short>(requestedPort);
     int ret = raop_start_httpd(ctx->raop, &port);
-    if (ret < 0) {
-        LOGE("raop_start_httpd failed: %d", ret);
+    if (ret <= 0 || port == 0) {
+        LOGE("raop_start_httpd failed for requested port %d: %d", requestedPort, ret);
         return -1;
     }
     /* raop_start_httpd doesn't record the bound port; without this the hls

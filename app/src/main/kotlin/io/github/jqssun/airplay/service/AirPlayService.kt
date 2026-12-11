@@ -434,9 +434,15 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         NativeBridge.nativeSetDisplaySize(nativeHandle, w, h, maxFps)
 
         val requestedPort = prefs[Prefs.SERVER_PORT]
-        val port = NativeBridge.nativeStart(nativeHandle, requestedPort)
-        if (port < 0) {
-            log("Failed to start on port $requestedPort")
+        val preferredPort = NativeBridge.nativeStart(nativeHandle, requestedPort)
+        val port = if (preferredPort > 0) {
+            preferredPort
+        } else {
+            log("Could not start on port $requestedPort. Asking Android for a free port.")
+            NativeBridge.nativeStart(nativeHandle, 0)
+        }
+        if (port <= 0) {
+            log("AirPlay could not start on a port assigned by Android")
             _failStart()
             return
         }
