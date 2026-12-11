@@ -15,13 +15,12 @@
     openSource: 'Free and open source',
     installation: 'Install directly on your TV',
     installationIntro: 'Use your TV remote to download and install Angin Screen.',
-    downloaderTitle: 'Open Downloader on your TV',
-    installDownloader: 'Install',
-    onGooglePlay: 'from Google Play on your TV.',
+    browserTitle: 'Open a browser on your TV',
+    openBrowser: 'Use a browser that can download APKs, such as',
     downloadTitle: 'Download and install Angin Screen',
-    enterAddress: 'Enter',
-    selectDownload: 'in Downloader and select',
-    followPrompts: ', then follow the installation prompts on your TV.',
+    enterAddress: 'Go to',
+    selectDownload: ', then select',
+    followPrompts: '. Open the downloaded file and follow the installation prompts on your TV.',
     mirrorTitle: 'Select Angin Screen on your Apple device',
     openAnginScreen: 'Open Angin Screen on the TV. On your iPhone, iPad, or Mac, open',
     screenMirroring: 'Control Center → Screen Mirroring',
@@ -31,7 +30,7 @@
     discoveryQuestion: 'Angin Screen does not appear in Screen Mirroring',
     discoveryAnswer: 'Keep Angin Screen open on the TV and connect both devices to the same network. Try the main Wi-Fi network if your guest network isolates devices.',
     permissionQuestion: 'The TV asks for permission to install the APK',
-    permissionAnswer: 'Open Settings from the prompt, allow Downloader to install apps, then return to the downloaded APK.',
+    permissionAnswer: 'Open Settings from the prompt, allow the app that opened the APK to install apps, then continue the installation.',
     releases: 'Releases and source code'
   };
 

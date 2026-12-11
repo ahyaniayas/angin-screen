@@ -28,5 +28,8 @@
     <string name="update_permission_required">Izinkan Angin Screen memasang aplikasi di pengaturan Android, lalu kembali ke sini.</string>
     <string name="update_installer_unavailable">Pemasang aplikasi Android tidak dapat dibuka di perangkat ini.</string>
     <string name="setting_server_name">Nama TV</string>
+    <string name="setting_miracast">Miracast</string>
+    <string name="setting_miracast_unavailable">Angin Screen belum bisa menerima Miracast. Jika perangkat punya penerima Miracast bawaan, gunakan fitur pencerminan layar dari sistem.</string>
+    <string name="setting_miracast_no_wifi_direct">Android tidak melaporkan dukungan Wi-Fi Direct di perangkat ini. Miracast tidak tersedia di Angin Screen.</string>
     <string name="setting_require_pin">Minta PIN</string>
 </resources>

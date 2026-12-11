@@ -113,7 +113,10 @@
     <string name="setting_run_in_background_desc">Keep the server running after leaving the app</string>
 
     <!-- Settings: Connection -->
-    <string name="setting_require_pin">Require PIN (Beta)</string>
+    <string name="setting_miracast">Miracast</string>
+    <string name="setting_miracast_unavailable">Angin Screen does not receive Miracast. If your device has a built-in Miracast receiver, use the system screen mirroring feature.</string>
+    <string name="setting_miracast_no_wifi_direct">Android does not report Wi-Fi Direct support on this device. Miracast is unavailable in Angin Screen.</string>
+    <string name="setting_require_pin">Require PIN</string>
     <string name="setting_require_pin_desc">Require 4-digit PIN for each new connection</string>
     <string name="setting_allow_new_conn">Allow new connections</string>
     <string name="setting_allow_new_conn_desc">Drop current sender when a new one connects</string>

@@ -3,6 +3,7 @@ package io.github.jqssun.airplay.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -114,6 +115,22 @@ fun SettingsScreen(viewModel: MainViewModel) {
 
         SectionHeader(stringResource(R.string.section_connection))
 
+        val ctx = LocalContext.current
+        val hasWifiDirect = remember(ctx) {
+            ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI_DIRECT)
+        }
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.setting_miracast)) },
+            supportingContent = {
+                Text(
+                    stringResource(
+                        if (hasWifiDirect) R.string.setting_miracast_unavailable
+                        else R.string.setting_miracast_no_wifi_direct
+                    )
+                )
+            }
+        )
+
         SettingSwitch(
             title = stringResource(R.string.setting_require_pin),
             description = stringResource(R.string.setting_require_pin_desc),
@@ -128,7 +145,6 @@ fun SettingsScreen(viewModel: MainViewModel) {
             onCheckedChange = { viewModel.set(Prefs.ALLOW_NEW_CONN, it) }
         )
 
-        val ctx = LocalContext.current
         val lifecycleOwner = LocalLifecycleOwner.current
         var hasOverlayPermission by remember { mutableStateOf(canAutoLaunch(ctx)) }
         DisposableEffect(lifecycleOwner) {

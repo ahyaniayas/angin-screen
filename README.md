@@ -5,9 +5,9 @@ Buka Angin Screen di TV, lalu pilih nama TV dari **Pusat Kontrol → Pencerminan
 
 ## Pasang langsung dari TV
 
-1. Di Google Play pada TV, pasang [Downloader by AFTVnews](https://play.google.com/store/apps/details?id=com.esaba.downloader).
-2. Buka Downloader, masukkan `ahyaniayas.github.io/angin-screen`, lalu pilih **Unduh APK**.
-3. Jika Android meminta izin, aktifkan instalasi dari sumber ini untuk Downloader. Instal dan buka Angin Screen.
+1. Buka browser di TV yang bisa mengunduh APK, misalnya [Downloader by AFTVnews](https://play.google.com/store/apps/details?id=com.esaba.downloader).
+2. Buka `ahyaniayas.github.io/angin-screen`, lalu pilih **Unduh APK**.
+3. Buka file yang diunduh. Jika Android meminta izin, beri izin pemasangan ke aplikasi yang membuka APK. Setelah terpasang, buka Angin Screen.
 
 [Unduh APK terbaru](https://github.com/ahyaniayas/angin-screen/releases/latest/download/angin-screen.apk) · [Rilis dan kode sumber](https://github.com/ahyaniayas/angin-screen/releases)
 
