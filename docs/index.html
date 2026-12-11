@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf8ff">
-  <meta name="description" content="Angin Screen membuka Pencerminan Layar dari iPhone, iPad, dan Mac di Google TV dan Android TV. Unduh APK gratis dan open-source.">
-  <title>Angin Screen | Pencerminan layar Apple untuk TV</title>
+  <meta name="description" data-translate="description" data-translate-attribute="content" content="Angin Screen membuka Pencerminan Layar dari iPhone, iPad, dan Mac di Google TV dan Android TV. Unduh APK gratis dan open-source.">
+  <title data-translate="title">Angin Screen | Pencerminan layar Apple untuk TV</title>
   <link rel="icon" type="image/png" href="assets/angin-icon.png">
   <link rel="stylesheet" href="assets/screen.css">
+  <script defer src="assets/language.js"></script>
 </head>
 <body>
   <header class="site-header page-width">
@@ -15,25 +16,30 @@
       <img src="assets/angin-icon.png" alt="" width="36" height="36">
       <span>Angin Screen</span>
     </a>
-    <nav aria-label="Navigasi utama">
-      <a href="#cara-pasang">Cara pasang</a>
-      <a href="https://github.com/ahyaniayas/angin-screen">GitHub <span aria-hidden="true">↗</span></a>
+    <nav aria-label="Navigasi utama" data-translate="navigation" data-translate-attribute="aria-label">
+      <a class="nav-guide" href="#cara-pasang" data-translate="guideNav">Cara pasang</a>
+      <a class="nav-github" href="https://github.com/ahyaniayas/angin-screen">GitHub <span aria-hidden="true">↗</span></a>
+      <select id="page-language" class="language-select" aria-label="Bahasa" data-translate="language" data-translate-attribute="aria-label" hidden>
+        <option value="auto" data-translate="automatic">Otomatis</option>
+        <option value="id" lang="id">Indonesia</option>
+        <option value="en" lang="en">English</option>
+      </select>
     </nav>
   </header>
 
   <main class="page-width">
     <section class="hero" aria-labelledby="judul">
       <div class="hero-content">
-        <p class="platform">Untuk Google TV dan Android TV</p>
-        <h1 id="judul">Layar Apple.<br><span>Di TV kamu.</span></h1>
-        <p class="intro">Tampilkan layar dan suara iPhone, iPad, atau Mac dari menu Pencerminan Layar bawaan. Cukup sambungkan kedua perangkat ke jaringan Wi-Fi yang sama.</p>
+        <p class="platform" data-translate="platform">Untuk Google TV dan Android TV</p>
+        <h1 id="judul"><span data-translate="headlineFirst">Layar Apple.</span><br><span class="hero-accent" data-translate="headlineSecond">Di TV kamu.</span></h1>
+        <p class="intro" data-translate="intro">Tampilkan layar dan suara iPhone, iPad, atau Mac dari menu Pencerminan Layar bawaan. Cukup sambungkan kedua perangkat ke jaringan Wi-Fi yang sama.</p>
         <div class="hero-actions">
           <a class="download" href="https://github.com/ahyaniayas/angin-screen/releases/latest/download/angin-screen.apk">
-            Unduh APK <span aria-hidden="true">↓</span>
+            <span data-translate="download">Unduh APK</span> <span aria-hidden="true">↓</span>
           </a>
-          <a class="text-action" href="#cara-pasang">Panduan instalasi <span aria-hidden="true">↘</span></a>
+          <a class="text-action" href="#cara-pasang"><span data-translate="guide">Panduan instalasi</span> <span aria-hidden="true">↘</span></a>
         </div>
-        <p class="release-info">Gratis dan open-source</p>
+        <p class="release-info" data-translate="openSource">Gratis dan open-source</p>
       </div>
 
       <div class="hero-art" aria-hidden="true">
@@ -44,36 +50,36 @@
 
     <section class="installation" id="cara-pasang" aria-labelledby="judul-pasang">
       <div>
-        <h2 id="judul-pasang">Pasang langsung dari TV</h2>
-        <p class="install-intro">Gunakan remote TV untuk mengunduh dan memasang Angin Screen.</p>
+        <h2 id="judul-pasang" data-translate="installation">Pasang langsung dari TV</h2>
+        <p class="install-intro" data-translate="installationIntro">Gunakan remote TV untuk mengunduh dan memasang Angin Screen.</p>
       </div>
 
       <ol class="install-steps">
         <li>
-          <h3>Buka Downloader di TV</h3>
-          <p>Pasang <a href="https://play.google.com/store/apps/details?id=com.esaba.downloader">Downloader by AFTVnews</a> dari Google Play di TV.</p>
+          <h3 data-translate="downloaderTitle">Buka Downloader di TV</h3>
+          <p><span data-translate="installDownloader">Pasang</span> <a href="https://play.google.com/store/apps/details?id=com.esaba.downloader">Downloader by AFTVnews</a> <span data-translate="onGooglePlay">dari Google Play di TV.</span></p>
         </li>
         <li>
-          <h3>Unduh dan pasang Angin Screen</h3>
-          <p>Ketik <strong>ahyaniayas.github.io/angin-screen</strong> di Downloader, pilih <strong>Unduh APK</strong>, lalu ikuti petunjuk instalasi di TV.</p>
+          <h3 data-translate="downloadTitle">Unduh dan pasang Angin Screen</h3>
+          <p><span data-translate="enterAddress">Ketik</span> <strong>ahyaniayas.github.io/angin-screen</strong> <span data-translate="selectDownload">di Downloader, pilih</span> <strong data-translate="download">Unduh APK</strong><span data-translate="followPrompts">, lalu ikuti petunjuk instalasi di TV.</span></p>
         </li>
         <li>
-          <h3>Pilih Angin Screen dari perangkat Apple</h3>
-          <p>Buka Angin Screen di TV. Di iPhone, iPad, atau Mac, buka <strong>Pusat Kontrol → Pencerminan Layar</strong>, lalu pilih <strong>Angin Screen</strong>. Masukkan PIN yang tampil di TV jika diminta.</p>
+          <h3 data-translate="mirrorTitle">Pilih Angin Screen dari perangkat Apple</h3>
+          <p><span data-translate="openAnginScreen">Buka Angin Screen di TV. Di iPhone, iPad, atau Mac, buka</span> <strong data-translate="screenMirroring">Pusat Kontrol → Pencerminan Layar</strong><span data-translate="selectAnginScreen">, lalu pilih</span> <strong>Angin Screen</strong><span data-translate="enterPin">. Masukkan PIN yang tampil di TV jika diminta.</span></p>
         </li>
       </ol>
     </section>
 
     <section class="help" aria-labelledby="judul-bantuan">
-      <h2 id="judul-bantuan">Perlu bantuan?</h2>
+      <h2 id="judul-bantuan" data-translate="help">Perlu bantuan?</h2>
       <div>
         <details>
-          <summary>Angin Screen belum muncul di Pencerminan Layar</summary>
-          <p>Pastikan aplikasi terbuka di TV dan kedua perangkat berada di jaringan yang sama. Coba gunakan jaringan utama jika Wi-Fi tamu memisahkan perangkat.</p>
+          <summary data-translate="discoveryQuestion">Angin Screen belum muncul di Pencerminan Layar</summary>
+          <p data-translate="discoveryAnswer">Pastikan aplikasi terbuka di TV dan kedua perangkat berada di jaringan yang sama. Coba gunakan jaringan utama jika Wi-Fi tamu memisahkan perangkat.</p>
         </details>
         <details>
-          <summary>TV meminta izin untuk memasang APK</summary>
-          <p>Buka pengaturan dari pesan yang tampil, aktifkan izin pemasangan untuk Downloader, lalu kembali ke APK yang diunduh.</p>
+          <summary data-translate="permissionQuestion">TV meminta izin untuk memasang APK</summary>
+          <p data-translate="permissionAnswer">Buka pengaturan dari pesan yang tampil, aktifkan izin pemasangan untuk Downloader, lalu kembali ke APK yang diunduh.</p>
         </details>
       </div>
     </section>
@@ -81,7 +87,7 @@
 
   <footer class="site-footer page-width">
     <span>Angin Screen</span>
-    <a href="https://github.com/ahyaniayas/angin-screen/releases">Rilis dan kode sumber <span aria-hidden="true">↗</span></a>
+    <a href="https://github.com/ahyaniayas/angin-screen/releases"><span data-translate="releases">Rilis dan kode sumber</span> <span aria-hidden="true">↗</span></a>
   </footer>
 </body>
 </html>

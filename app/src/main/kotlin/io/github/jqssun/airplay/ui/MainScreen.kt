@@ -39,12 +39,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import android.content.Context
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -82,8 +84,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-private enum class Tab(val labelRes: Int, val icon: ImageVector) {
-    OVERVIEW(R.string.tab_overview, Icons.Default.Cast),
+private enum class Tab(val labelRes: Int, val icon: ImageVector? = null) {
+    OVERVIEW(R.string.tab_overview),
     LOGS(R.string.tab_logs, Icons.AutoMirrored.Filled.Article),
     SETTINGS(R.string.tab_settings, Icons.Default.Settings)
 }
@@ -534,7 +536,14 @@ fun MainScreen(
                             NavigationBarItem(
                                 selected = tab == t,
                                 onClick = { tab = t },
-                                icon = { Icon(t.icon, null) },
+                                icon = {
+                                    val icon = t.icon
+                                    if (icon == null) {
+                                        AnginLogo(size = 24.dp)
+                                    } else {
+                                        Icon(icon, contentDescription = null)
+                                    }
+                                },
                                 label = { Text(stringResource(t.labelRes)) },
                                 modifier = Modifier.dpadFocus()
                             )
@@ -553,23 +562,8 @@ fun MainScreen(
         }
     }
 
-    // pin dialog
-    if (pin != null) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissPin() },
-            title = { Text(stringResource(R.string.dialog_pin_title)) },
-            text = {
-                Text(
-                    text = pin!!,
-                    style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { viewModel.dismissPin() }) { Text(stringResource(R.string.btn_ok)) }
-            }
-        )
+    pin?.let { code ->
+        AirPlayPinDialog(pin = code, onDismiss = viewModel::dismissPin)
     }
 
 }
@@ -615,6 +609,8 @@ private fun OverviewContent(
     val debugEnabled by viewModel.pref(Prefs.DEBUG_ENABLED).collectAsState()
     val debugInfo by viewModel.debugInfo.collectAsState()
     val tv = isTv()
+    val largeControls = tv || LocalConfiguration.current.screenWidthDp >= 600
+    val controlShape = RoundedCornerShape(16.dp)
     val startFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         if (tv) startFocus.requestFocus()
@@ -655,20 +651,7 @@ private fun OverviewContent(
                 }
                 if (state != ServerState.RUNNING || connections == 0) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (tv) {
-                            Image(
-                                painter = painterResource(R.mipmap.angin_legacy_icon),
-                                contentDescription = null,
-                                modifier = Modifier.size(56.dp)
-                            )
-                        } else {
-                            Icon(
-                                imageVector = if (connections > 0) Icons.Default.CastConnected else Icons.Default.Cast,
-                                contentDescription = null,
-                                modifier = Modifier.size(64.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        AnginLogo(size = if (largeControls) 72.dp else 64.dp)
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = if (grant) stringResource(R.string.local_network_desc) else when (state) {
@@ -752,10 +735,10 @@ private fun OverviewContent(
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = serverName,
                             style = MaterialTheme.typography.titleMedium,
@@ -796,20 +779,39 @@ private fun OverviewContent(
                     }
                     FilledTonalButton(
                         onClick = action,
-                        modifier = Modifier.dpadFocus().focusRequester(startFocus)
+                        modifier = Modifier
+                            .sizeIn(
+                                minWidth = if (largeControls) 152.dp else 108.dp,
+                                minHeight = if (largeControls) 64.dp else 48.dp
+                            )
+                            .dpadFocus(controlShape)
+                            .focusRequester(startFocus),
+                        shape = controlShape
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(if (largeControls) 26.dp else 20.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(label))
+                        Text(
+                            text = stringResource(label),
+                            style = if (largeControls) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun AnginLogo(size: Dp) {
+    Image(
+        painter = painterResource(R.mipmap.angin_legacy_icon),
+        contentDescription = null,
+        modifier = Modifier.size(size)
+    )
 }
 
 @Composable

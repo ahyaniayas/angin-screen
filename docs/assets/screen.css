@@ -23,7 +23,7 @@ body {
 a { color: var(--blue); text-underline-offset: .18em; }
 a:hover { color: var(--blue-strong); }
 
-a:focus, summary:focus {
+a:focus, summary:focus, .language-select:focus {
   outline: 3px solid var(--focus);
   outline-offset: 5px;
 }
@@ -42,6 +42,17 @@ h1, h2, h3, p, ol { margin: 0; }
 }
 
 .site-header nav { display: flex; gap: clamp(12px, 3vw, 30px); align-items: center; }
+
+.language-select {
+  min-height: 44px;
+  padding-inline: .55em;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
 
 .site-header a, .site-footer a {
   display: inline-flex;
@@ -87,7 +98,7 @@ h1, h2, h3, p, ol { margin: 0; }
   letter-spacing: -.058em;
 }
 
-.hero h1 span { color: var(--blue); }
+.hero h1 .hero-accent { color: var(--blue); }
 
 .intro {
   max-width: 33rem;
@@ -222,8 +233,12 @@ details summary::marker { color: var(--blue); }
   .installation, .help { grid-template-columns: 1fr; gap: 18px; }
 }
 
+@media (max-width: 520px) {
+  .site-header .nav-guide { display: none; }
+}
+
 @media (max-width: 350px) {
-  .site-header nav a:first-child { display: none; }
+  .site-header .nav-github { display: none; }
   .hero-actions { gap: 4px 16px; }
 }
 

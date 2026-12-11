@@ -109,6 +109,9 @@ fun SettingsScreen(viewModel: MainViewModel) {
             onCheckedChange = { viewModel.set(Prefs.RUN_IN_BACKGROUND, it) }
         )
 
+        SectionHeader(stringResource(R.string.update_section))
+        UpdateSettings()
+
         SectionHeader(stringResource(R.string.section_connection))
 
         SettingSwitch(
