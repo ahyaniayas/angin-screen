@@ -6,9 +6,11 @@ import android.content.Intent
 import android.os.SystemClock
 import android.view.Surface
 import androidx.core.content.FileProvider
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
+import io.github.jqssun.airplay.MirroringQuality
 import io.github.jqssun.airplay.Pref
 import io.github.jqssun.airplay.Prefs
 import io.github.jqssun.airplay.audio.TrackInfo
@@ -117,6 +119,13 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
     } as StateFlow<T>
 
     fun <T : Any> set(p: Pref<T>, v: T) { p.write(prefs, v) }
+
+    fun setMirroringQuality(quality: MirroringQuality) {
+        prefs.edit {
+            putString(Prefs.RESOLUTION.key, quality.resolution)
+            putInt(Prefs.MAX_FPS.key, quality.maxFps)
+        }
+    }
 
     private val _debugInfo = MutableStateFlow(DebugInfo())
     val debugInfo: StateFlow<DebugInfo> = _debugInfo.asStateFlow()

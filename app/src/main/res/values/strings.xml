@@ -146,6 +146,14 @@
     <string name="setting_discovery_usb_desc">Only advertise over USB tethering to enforce wired connection. Uses custom mDNS responder.</string>
     <string name="chip_all_networks">All networks</string>
     <string name="chip_usb_only">USB only</string>
+    <string name="setting_mirroring_quality">Mirroring quality</string>
+    <string name="setting_mirroring_quality_desc">Try Smooth on busy Wi-Fi. Presets set the resolution and FPS below for the next session.</string>
+    <string name="display_quality_next_session">Resolution and FPS will apply to the next session.</string>
+    <string name="display_resolution_next_session">Resolution will apply to the next session.</string>
+    <string name="display_fps_next_session">FPS will apply to the next session.</string>
+    <string name="quality_smooth">Smooth</string>
+    <string name="quality_standard">Standard</string>
+    <string name="quality_high">Quality</string>
     <string name="setting_resolution">Resolution</string>
     <string name="setting_resolution_desc">Video resolution advertised to senders</string>
     <string name="setting_resolution_placeholder">[W]x[H]</string>

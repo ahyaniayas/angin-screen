@@ -32,4 +32,13 @@
     <string name="setting_miracast_unavailable">Angin Screen belum bisa menerima Miracast. Jika perangkat punya penerima Miracast bawaan, gunakan fitur pencerminan layar dari sistem.</string>
     <string name="setting_miracast_no_wifi_direct">Android tidak melaporkan dukungan Wi-Fi Direct di perangkat ini. Miracast tidak tersedia di Angin Screen.</string>
     <string name="setting_require_pin">Minta PIN</string>
+    <string name="section_display">Tampilan</string>
+    <string name="setting_mirroring_quality">Kualitas pencerminan</string>
+    <string name="setting_mirroring_quality_desc">Coba Lancar saat Wi-Fi padat. Preset mengisi resolusi dan FPS di bawah untuk sesi selanjutnya.</string>
+    <string name="display_quality_next_session">Resolusi dan FPS akan diterapkan pada sesi selanjutnya.</string>
+    <string name="display_resolution_next_session">Resolusi akan diterapkan pada sesi selanjutnya.</string>
+    <string name="display_fps_next_session">FPS akan diterapkan pada sesi selanjutnya.</string>
+    <string name="quality_smooth">Lancar</string>
+    <string name="quality_standard">Standar</string>
+    <string name="quality_high">Kualitas</string>
 </resources>

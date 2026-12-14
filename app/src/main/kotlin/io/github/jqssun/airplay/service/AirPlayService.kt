@@ -63,6 +63,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -78,12 +79,15 @@ data class VideoPlaybackInfo(
 
 class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
+    private data class DisplaySettings(val resolution: String, val maxFps: Int)
+
     private var nativeHandle = 0L
     private var nsdManager: NsdServiceManager? = null
     private var usbAdvertiser: UsbMdnsAdvertiser? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var foregroundStarted = false
     private var lastOrientation = Configuration.ORIENTATION_UNDEFINED
+    private var appliedDisplaySettings: DisplaySettings? = null
 
     val videoRenderer = VideoRenderer(this)
     val audioRenderer = AudioRenderer()
@@ -345,6 +349,24 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                 .debounce(SERVER_RESTART_DEBOUNCE_MS)
                 .collect { _restartServer() }
         }
+        lifecycleScope.launch {
+            // Reconfigure the receiver only once the last session has finished.
+            combine(
+                prefs.observe { displaySettings() },
+                _connectionCount,
+                _mirroringActive,
+                _videoPlaybackActive,
+            ) { settings, connections, mirroring, playingVideo ->
+                settings.takeIf { connections == 0 && !mirroring && !playingVideo }
+            }.collect { settings ->
+                if (settings != null && _connectionCount.value == 0 &&
+                    !_mirroringActive.value && !_videoPlaybackActive.value &&
+                    prefs.displaySettings() != appliedDisplaySettings
+                ) {
+                    _restartServer()
+                }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -396,10 +418,11 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         audioRenderer.attachEngine(nativeHandle)
 
         // apply settings from preferences
-        val maxFps = prefs[Prefs.MAX_FPS]
+        val displaySettings = prefs.displaySettings()
+        val maxFps = displaySettings.maxFps
         val overscanned = prefs[Prefs.OVERSCANNED]
         val audioLatencyMs = prefs[Prefs.AUDIO_LATENCY_MS]
-        val (reqW, reqH) = _displaySize(clamp = false)
+        val (reqW, reqH) = _displaySize(displaySettings.resolution, clamp = false)
         val h265 = videoRenderer.selectDecoders(reqW, reqH, maxFps, Prefs.forced(prefs[Prefs.H265]))
         val alac = prefs[Prefs.ALAC_ENABLED]
         val aac = prefs[Prefs.AAC_ENABLED]
@@ -427,11 +450,12 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
         // set display params
         lastOrientation = resources.configuration.orientation
-        val (w, h) = _displaySize()
+        val (w, h) = _displaySize(displaySettings.resolution)
         videoRenderer.setResolution(w, h)
         _videoResolution.value = "${w}x${h}"
         _videoAspect.value = w.toFloat() / h
         NativeBridge.nativeSetDisplaySize(nativeHandle, w, h, maxFps)
+        appliedDisplaySettings = displaySettings
 
         val requestedPort = prefs[Prefs.SERVER_PORT]
         val preferredPort = NativeBridge.nativeStart(nativeHandle, requestedPort)
@@ -473,11 +497,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         log("Server started on port $port")
     }
 
-    private fun _orientationFollowsDevice(): Boolean =
-        prefs[Prefs.RESOLUTION] == Prefs.AUTO
+    private fun SharedPreferences.displaySettings(): DisplaySettings =
+        DisplaySettings(this[Prefs.RESOLUTION], this[Prefs.MAX_FPS])
 
-    private fun _displaySize(clamp: Boolean = true): Pair<Int, Int> {
-        val res = prefs[Prefs.RESOLUTION]
+    private fun _displaySize(res: String, clamp: Boolean = true): Pair<Int, Int> {
         val portrait = when (res) {
             Prefs.PORTRAIT -> true
             Prefs.LANDSCAPE -> false
@@ -500,9 +523,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         if (newConfig.orientation == lastOrientation) return
         lastOrientation = newConfig.orientation
         if (nativeHandle == 0L || _serverState.value != ServerState.RUNNING) return
-        if (!_orientationFollowsDevice()) return
-        val (w, h) = _displaySize()
-        NativeBridge.nativeSetDisplaySize(nativeHandle, w, h, prefs[Prefs.MAX_FPS])
+        val displaySettings = appliedDisplaySettings ?: return
+        if (displaySettings.resolution != Prefs.AUTO) return
+        val (w, h) = _displaySize(displaySettings.resolution)
+        NativeBridge.nativeSetDisplaySize(nativeHandle, w, h, displaySettings.maxFps)
         log("Advertising ${w}x${h} from next session")
     }
 

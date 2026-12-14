@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.jqssun.airplay.MirroringQuality
 import io.github.jqssun.airplay.Prefs
 import io.github.jqssun.airplay.R
 import io.github.jqssun.airplay.appSettingsIntent
@@ -181,6 +183,31 @@ fun SettingsScreen(viewModel: MainViewModel) {
 
         SectionHeader(stringResource(R.string.section_display))
 
+        fun notifyDisplayChange(resolutionChanged: Boolean, fpsChanged: Boolean) {
+            val message = when {
+                resolutionChanged && fpsChanged -> R.string.display_quality_next_session
+                resolutionChanged -> R.string.display_resolution_next_session
+                fpsChanged -> R.string.display_fps_next_session
+                else -> return
+            }
+            Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show()
+        }
+
+        SettingSegmented(
+            title = stringResource(R.string.setting_mirroring_quality),
+            summary = stringResource(R.string.setting_mirroring_quality_desc),
+            value = MirroringQuality.entries.firstOrNull { it.resolution == resolution && it.maxFps == maxFps },
+            options = listOf(
+                MirroringQuality.SMOOTH to stringResource(R.string.quality_smooth),
+                MirroringQuality.STANDARD to stringResource(R.string.quality_standard),
+                MirroringQuality.HIGH to stringResource(R.string.quality_high),
+            ),
+            onValueChange = { quality ->
+                viewModel.setMirroringQuality(quality)
+                notifyDisplayChange(quality.resolution != resolution, quality.maxFps != maxFps)
+            }
+        )
+
         SettingSwitch(
             title = stringResource(R.string.setting_auto_fullscreen),
             description = stringResource(R.string.setting_auto_fullscreen_desc),
@@ -190,7 +217,10 @@ fun SettingsScreen(viewModel: MainViewModel) {
 
         SettingResolution(
             value = resolution,
-            onValueChange = { viewModel.set(Prefs.RESOLUTION, it) }
+            onValueChange = { value ->
+                viewModel.set(Prefs.RESOLUTION, value)
+                notifyDisplayChange(value != resolution, fpsChanged = false)
+            }
         )
 
         SettingChipField(
@@ -200,7 +230,13 @@ fun SettingsScreen(viewModel: MainViewModel) {
             presets = listOf("24" to "24", "30" to "30", "60" to "60", "120" to "120"),
             placeholder = stringResource(R.string.setting_max_fps_placeholder),
             keyboardType = KeyboardType.Number,
-            onValueChange = { it.toIntOrNull()?.let { v -> viewModel.set(Prefs.MAX_FPS, v) } }
+            onValueChange = { value ->
+                val fps = value.toIntOrNull()?.takeIf(Prefs.MAX_FPS::valid)
+                if (fps != null) {
+                    viewModel.set(Prefs.MAX_FPS, fps)
+                    notifyDisplayChange(resolutionChanged = false, fpsChanged = fps != maxFps)
+                }
+            }
         )
 
         SettingSwitch(
@@ -711,7 +747,7 @@ private fun SettingChips(
 private fun <T> SettingSegmented(
     title: String,
     summary: String,
-    value: T,
+    value: T?,
     options: List<Pair<T, String>>,
     onValueChange: (T) -> Unit
 ) {
