@@ -156,6 +156,15 @@ fun MainScreen(
         }
     }
 
+    LaunchedEffect(pin) {
+        if (pin != null) fullscreen = false
+    }
+    if (!isInPip) {
+        pin?.let { code ->
+            AirPlayPinDialog(pin = code, onDismiss = viewModel::dismissPin)
+        }
+    }
+
     if (videoScreen) {
         val videoPlaybackAspect by viewModel.videoPlaybackAspect.collectAsState()
         val playback: @Composable () -> Unit = {
@@ -509,11 +518,6 @@ fun MainScreen(
         }
     }
 
-    // exit fullscreen while a pin is being shown so the dialog isn't covered
-    LaunchedEffect(pin) {
-        if (pin != null) fullscreen = false
-    }
-
     if (fullscreen) {
         BackHandler { fullscreen = false }
         FullscreenVideo(
@@ -560,10 +564,6 @@ fun MainScreen(
                 )
             }
         }
-    }
-
-    pin?.let { code ->
-        AirPlayPinDialog(pin = code, onDismiss = viewModel::dismissPin)
     }
 
 }

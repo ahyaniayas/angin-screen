@@ -1,0 +1,12 @@
+diff --git a/lib/raop_handlers.h b/lib/raop_handlers.h
+--- a/lib/raop_handlers.h
++++ b/lib/raop_handlers.h
+@@ -339,4 +339,8 @@
+             logger_log(raop->logger, LOGGER_ERR, "failed to create user, err = %d", ret);
+             goto authentication_failed;
++        }
++        // Some reconnects enter PIN pairing directly without a new pair-pin-start.
++        if (raop->use_pin && raop->callbacks.display_pin) {
++            raop->callbacks.display_pin(raop->callbacks.cls, pin);
+         }
+         plist_t res_root_node = plist_new_dict();

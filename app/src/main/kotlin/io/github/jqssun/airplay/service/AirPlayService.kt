@@ -589,6 +589,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         _positionMs.value = 0
         _durationMs.value = 0
         _serverState.value = ServerState.STOPPED
+        clearPin()
         _connectionCount.value = 0
         _clientVol = null
         _clientVolDriveEnd()
@@ -866,10 +867,11 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onDisplayPin(pin: String) {
-        if (_lastPin == pin) return
+        val pinChanged = _lastPin != pin
         _lastPin = pin
+        // UxPlay can reuse the same code on reconnect after the dialog was dismissed.
         pinCallback?.invoke(pin)
-        _updateMediaNotification()
+        if (pinChanged) _updateMediaNotification()
     }
 
     override fun onMetadata(data: ByteArray) {
