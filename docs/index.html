@@ -18,6 +18,7 @@
     </a>
     <nav aria-label="Navigasi utama" data-translate="navigation" data-translate-attribute="aria-label">
       <a class="nav-features" href="#fitur" data-translate="featuresNav">Fitur</a>
+      <a class="nav-preview" href="#tampilan" data-translate="previewNav">Tampilan</a>
       <a class="nav-guide" href="#cara-pasang" data-translate="guideNav">Cara pasang</a>
       <a class="nav-github" href="https://github.com/ahyaniayas/angin-screen">GitHub <span aria-hidden="true">↗</span></a>
       <select id="page-language" class="language-select" aria-label="Bahasa" data-translate="language" data-translate-attribute="aria-label" hidden>
@@ -40,7 +41,7 @@
           </a>
           <a class="text-action" href="#cara-pasang"><span data-translate="guide">Panduan instalasi</span> <span aria-hidden="true">↘</span></a>
         </div>
-        <p class="release-info" data-translate="openSource">Gratis, tanpa iklan, dan open-source (GPLv3)</p>
+        <p class="release-info" data-translate="openSource">Gratis, tanpa iklan, open-source (GPLv3) · Versi terbaru v0.1.12</p>
       </div>
 
       <div class="hero-art" aria-hidden="true">
@@ -58,16 +59,42 @@
       <div class="feature-list">
         <article class="feature-item">
           <h3 data-translate="featureMirrorTitle">Pencerminan Layar &amp; Audio AirPlay</h3>
-          <p data-translate="featureMirrorDesc">Tampilkan layar, video, dan musik dari iPhone, iPad, atau Mac tanpa aplikasi tambahan di pengirim. Dilengkapi proteksi PIN opsional dan preset kualitas Lancar, Standar, serta Kualitas sesuai kondisi Wi-Fi.</p>
+          <p data-translate="featureMirrorDesc">Tampilkan layar, video, dan musik dari iPhone, iPad, atau Mac tanpa aplikasi tambahan di pengirim. Dilengkapi pintasan Latensi rendah, proteksi PIN opsional, dan preset kualitas Lancar, Standar, serta Kualitas sesuai kondisi Wi-Fi.</p>
         </article>
         <article class="feature-item">
-          <h3 data-translate="featureListenTitle">Mode Mendengar (Mikrofon Nirkabel)</h3>
-          <p data-translate="featureListenDesc">Pindai kode QR HTTPS di tab Mendengar untuk mengirim suara mikrofon langsung dari Safari atau browser ponsel ke TV. Halaman web mikrofon menjaga layar ponsel tetap menyala dan meredup otomatis agar hemat baterai.</p>
+          <h3 data-translate="featureListenTitle">Mode Mendengar (Mikrofon Nirkabel Latensi Rendah)</h3>
+          <p data-translate="featureListenDesc">Pindai kode QR HTTPS di tab Mendengar untuk mengirim suara mikrofon langsung dari Safari atau browser ponsel ke TV lewat streaming WebSocket cepat. Dilengkapi sakelar Peredam gema, layar tetap menyala, dan mode redup otomatis agar hemat baterai.</p>
         </article>
         <article class="feature-item">
           <h3 data-translate="featureBackgroundTitle">Jalan di Latar Belakang &amp; Pembaruan Langsung</h3>
           <p data-translate="featureBackgroundDesc">Nyalakan pintasan Latar belakang di tab Beranda atau Mendengar agar AirPlay dan mikrofon tetap aktif saat kamu membuka aplikasi TV lain. Cek serta pasang versi terbaru langsung dari menu Pengaturan.</p>
         </article>
+      </div>
+    </section>
+
+    <section class="preview" id="tampilan" aria-labelledby="judul-tampilan">
+      <div class="preview-header">
+        <h2 id="judul-tampilan" data-translate="previewHeading">Tampilan di TV</h2>
+        <p class="install-intro" data-translate="previewIntro">Antarmuka layar penuh 1080p untuk Google TV dan Android TV dengan fokus remote D-pad yang jelas.</p>
+      </div>
+
+      <div class="preview-grid">
+        <figure class="preview-card">
+          <img src="assets/screenshots/tv-beranda.png" alt="Tampilan tab Beranda Angin Screen di TV dengan pintasan Latensi rendah dan Latar belakang" data-translate="previewHomeAlt" data-translate-attribute="alt" width="1920" height="1080" loading="lazy">
+          <figcaption data-translate="previewHomeCaption">Beranda — siap menerima AirPlay dengan pintasan Latensi rendah dan Latar belakang.</figcaption>
+        </figure>
+        <figure class="preview-card">
+          <img src="assets/screenshots/tv-mendengar-idle.png" alt="Tampilan tab Mendengar sebelum sesi dimulai" data-translate="previewListenIdleAlt" data-translate-attribute="alt" width="1920" height="1080" loading="lazy">
+          <figcaption data-translate="previewListenIdleCaption">Mendengar — ringkasan langkah cepat, pintasan Latar belakang, dan tombol Panduan.</figcaption>
+        </figure>
+        <figure class="preview-card">
+          <img src="assets/screenshots/tv-mendengar-aktif.png" alt="Tampilan tab Mendengar saat sesi aktif dengan kode QR HTTPS dan PIN enam digit" data-translate="previewListenActiveAlt" data-translate-attribute="alt" width="1920" height="1080" loading="lazy">
+          <figcaption data-translate="previewListenActiveCaption">Sesi Mendengar aktif — kode QR HTTPS lokal, alamat browser, dan PIN enam digit.</figcaption>
+        </figure>
+        <figure class="preview-card">
+          <img src="assets/screenshots/tv-mendengar-panduan.png" alt="Popup Panduan pemakaian pertama dengan kode QR sertifikat sementara kode QR di belakang di-blur" data-translate="previewGuideAlt" data-translate-attribute="alt" width="1920" height="1080" loading="lazy">
+          <figcaption data-translate="previewGuideCaption">Popup Panduan — QR sertifikat lokal untuk Safari iOS dengan QR belakang otomatis blur.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -103,6 +130,10 @@
         <details>
           <summary data-translate="listenCertQuestion">Cara memakai mikrofon Mendengar pertama kali di iPhone atau iPad</summary>
           <p data-translate="listenCertAnswer">Di tab Mendengar pada TV, pilih Mulai lalu buka tombol Panduan dan pindai kode QR sertifikat lokal (atau buka alamat HTTP-nya) di Safari untuk mengunduh profil. Pasang di Pengaturan → Profil Diunduh, lalu aktifkan kepercayaan penuh di Pengaturan → Umum → Mengenai → Pengaturan Kepercayaan Sertifikat. Setelah satu kali pengaturan ini, cukup pindai kode QR HTTPS di layar utama kapan saja untuk mulai bicara.</p>
+        </details>
+        <details>
+          <summary data-translate="miracastQuestion">Apakah Angin Screen mendukung Miracast (Android / Windows)?</summary>
+          <p data-translate="miracastAnswer">Tidak. Angin Screen berfokus pada penerima AirPlay (untuk iPhone, iPad, dan Mac) serta mikrofon nirkabel Mendengar lewat browser. Jika TV kamu memiliki penerima Miracast bawaan, gunakan fitur pencerminan layar bawaan sistem.</p>
         </details>
         <details>
           <summary data-translate="permissionQuestion">TV meminta izin untuk memasang atau memperbarui APK</summary>

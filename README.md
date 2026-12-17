@@ -1,17 +1,25 @@
 # Angin Screen
 
-Penerima AirPlay gratis dan open-source untuk Google TV dan Android TV.
-Buka Angin Screen di TV, lalu pilih nama TV dari **Pusat Kontrol → Pencerminan Layar** di iPhone, iPad, atau Mac. Kedua perangkat harus berada di jaringan lokal yang sama.
+Penerima AirPlay dan mikrofon nirkabel gratis serta open-source untuk Google TV dan Android TV.
+Buka Angin Screen di TV, lalu pilih nama TV dari **Pusat Kontrol → Pencerminan Layar** di iPhone, iPad, atau Mac — atau buka tab **Mendengar** (*Listen*) untuk menjadikan ponsel sebagai mikrofon nirkabel ke speaker TV. Kedua perangkat harus berada di jaringan lokal yang sama.
+
+## Tampilan di TV
+
+| Beranda | Mendengar |
+| :---: | :---: |
+| ![Tab Beranda Angin Screen](docs/assets/screenshots/tv-beranda.png) | ![Tab Mendengar sebelum mulai](docs/assets/screenshots/tv-mendengar-idle.png) |
+| **Sesi Mendengar Aktif (QR HTTPS & PIN)** | **Popup Panduan (QR Sertifikat & Blur)** |
+| ![Sesi Mendengar aktif](docs/assets/screenshots/tv-mendengar-aktif.png) | ![Popup Panduan sertifikat](docs/assets/screenshots/tv-mendengar-panduan.png) |
 
 ## Pasang langsung dari TV
 
 1. Buka browser di TV yang bisa mengunduh APK, misalnya [Downloader by AFTVnews](https://play.google.com/store/apps/details?id=com.esaba.downloader).
 2. Buka `ahyaniayas.github.io/angin-screen`, lalu pilih **Unduh APK**.
-3. Buka file yang diunduh. Jika Android meminta izin, beri izin pemasangan ke aplikasi yang membuka APK. Setelah terpasang, buka Angin Screen.
+3. Buka file yang diunduh. Jika Android meminta izin, beri izin pemasangan ke aplikasi yang membuka APK. Setelah terpasang, buka Angin Screen. Pembaruan berikutnya dapat diunduh langsung dari menu **Pengaturan → Cek pembaruan** di dalam aplikasi.
 
-[Unduh APK terbaru](https://github.com/ahyaniayas/angin-screen/releases/latest/download/angin-screen.apk) · [Rilis dan kode sumber](https://github.com/ahyaniayas/angin-screen/releases)
+[Unduh APK terbaru](https://github.com/ahyaniayas/angin-screen/releases/latest/download/angin-screen.apk) · [Situs panduan](https://ahyaniayas.github.io/angin-screen/) · [Rilis dan kode sumber](https://github.com/ahyaniayas/angin-screen/releases)
 
-APK universal ini menargetkan Google TV dan Android TV berbasis Android 6.0/API 23 ke atas, dengan ABI ARM 32-bit, ARM 64-bit, dan x86-64. Kecocokan decoding dan jaringan bergantung pada perangkat. Video yang dilindungi DRM tidak didukung.
+APK universal ini menargetkan Google TV dan Android TV berbasis Android 6.0/API 23 ke atas, dengan ABI ARM 32-bit, ARM 64-bit, dan x86-64. Kecocokan decoding dan jaringan bergantung pada perangkat. Video yang dilindungi DRM dan pencerminan Miracast tidak didukung.
 
 ## Gunakan Pencerminan AirPlay
 

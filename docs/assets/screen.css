@@ -181,20 +181,61 @@ h1, h2, h3, p, ol { margin: 0; }
   filter: drop-shadow(12px 32px 28px #003e9259);
 }
 
-.features, .installation, .help {
-  display: grid;
-  grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
-  gap: 30px clamp(38px, 8vw, 110px);
+.features, .installation, .help, .preview {
   border-top: 1px solid var(--rule);
   padding-block: clamp(38px, 6vw, 72px);
 }
 
-.features, .installation { scroll-margin-top: 20px; }
-.features h2, .installation h2, .help h2 {
+.features, .installation, .help {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
+  gap: 30px clamp(38px, 8vw, 110px);
+}
+
+.features, .installation, .preview { scroll-margin-top: 20px; }
+.features h2, .installation h2, .help h2, .preview h2 {
   font-size: clamp(2rem, 4vw, 3.55rem);
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: -.06em;
+}
+
+.preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 36px;
+}
+
+.preview-grid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.preview-card {
+  margin: 0;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .75);
+  border: 1px solid var(--rule);
+  box-shadow: 0 12px 28px rgba(16, 37, 73, .05);
+}
+
+.preview-card img {
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+  border: 1px solid rgba(205, 223, 237, .75);
+}
+
+.preview-card figcaption {
+  margin-top: 10px;
+  padding: 0 6px 4px;
+  font-size: .92rem;
+  color: var(--secondary);
 }
 
 .feature-list { display: flex; flex-direction: column; gap: 22px; }
@@ -237,10 +278,11 @@ details summary::marker { color: var(--blue); }
   .hero-art { height: clamp(210px, 65vw, 360px); }
   .hero-art img { width: clamp(126px, 34vw, 183px); }
   .features, .installation, .help { grid-template-columns: 1fr; gap: 18px; }
+  .preview-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 
 @media (max-width: 560px) {
-  .site-header .nav-features, .site-header .nav-guide { display: none; }
+  .site-header .nav-features, .site-header .nav-preview, .site-header .nav-guide { display: none; }
 }
 
 @media (max-width: 350px) {
