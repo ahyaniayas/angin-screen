@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -42,6 +44,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -57,6 +60,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import io.github.jqssun.airplay.Prefs
 import io.github.jqssun.airplay.R
 import io.github.jqssun.airplay.listen.ListenSession
 import io.github.jqssun.airplay.listen.ListenState
@@ -65,8 +69,9 @@ import io.github.jqssun.airplay.viewmodel.MainViewModel
 
 @Composable
 internal fun ListenScreen(viewModel: MainViewModel, onLocalNetwork: () -> Unit) {
-    val state by viewModel.listenReceiver.state.collectAsState()
+    val state by viewModel.listenState.collectAsState()
     val localNetwork by viewModel.localNetwork.collectAsState()
+    val runInBackground by viewModel.pref(Prefs.RUN_IN_BACKGROUND).collectAsState()
     var showGuide by rememberSaveable { mutableStateOf(false) }
 
     val tv = isTv()
@@ -133,101 +138,218 @@ internal fun ListenScreen(viewModel: MainViewModel, onLocalNetwork: () -> Unit) 
                 .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = if (wide) 16.dp else 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = if (wide) 16.dp else 14.dp),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.tab_listen),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    val statusText = when {
-                        needsNetworkGrant -> stringResource(R.string.local_network_label)
-                        state == ListenState.Connecting -> stringResource(R.string.listen_status_connecting)
-                        state == ListenState.NoNetwork -> stringResource(R.string.listen_no_network_title)
-                        state == ListenState.Unavailable -> stringResource(R.string.listen_unavailable_title)
-                        state == ListenState.Ended -> stringResource(R.string.listen_ended_title)
-                        ready?.receiving == true -> stringResource(R.string.listen_receiving)
-                        ready != null -> stringResource(R.string.listen_ready)
-                        else -> stringResource(R.string.listen_status_idle)
-                    }
-                    val statusColor by animateColorAsState(
-                        targetValue = when {
-                            needsNetworkGrant || state == ListenState.NoNetwork || state == ListenState.Unavailable ->
-                                colors.error
-                            ready?.receiving == true -> colors.primary
-                            ready != null || connecting -> colors.primary
-                            else -> colors.onSurfaceVariant
-                        },
-                        label = "listenStatusColor",
-                    )
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = statusColor,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = { showGuide = true },
-                    modifier = Modifier
-                        .sizeIn(minHeight = if (wide) 56.dp else 48.dp)
-                        .dpadFocus(controlShape),
-                    shape = controlShape,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = null,
-                        modifier = Modifier.size(if (wide) 20.dp else 18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.listen_guide_btn),
-                        style = if (wide) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
-                    )
-                }
-
-                val openSettings = localNetwork == LocalNetworkAccess.SETTINGS
-                val (actionIcon, actionLabel, onAction) = when {
-                    running -> Triple(Icons.Default.Stop, R.string.listen_stop, viewModel.listenReceiver::stop)
-                    needsNetworkGrant -> Triple(
-                        if (openSettings) Icons.Default.Settings else Icons.Default.LockOpen,
-                        if (openSettings) R.string.btn_open_settings else R.string.listen_allow_network,
-                        onLocalNetwork,
-                    )
-                    else -> Triple(Icons.Default.PlayArrow, R.string.listen_start, viewModel.listenReceiver::start)
-                }
-
-                FilledTonalButton(
-                    onClick = onAction,
-                    modifier = Modifier
-                        .sizeIn(
-                            minWidth = if (wide) 152.dp else 108.dp,
-                            minHeight = if (wide) 56.dp else 48.dp,
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.tab_listen),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                         )
-                        .dpadFocus(controlShape)
-                        .focusRequester(startFocus),
-                    shape = controlShape,
-                ) {
-                    Icon(
-                        imageVector = actionIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(if (wide) 24.dp else 20.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(actionLabel),
-                        style = if (wide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
+                        Spacer(Modifier.height(2.dp))
+                        val statusText = when {
+                            needsNetworkGrant -> stringResource(R.string.local_network_label)
+                            state == ListenState.Connecting -> stringResource(R.string.listen_status_connecting)
+                            state == ListenState.NoNetwork -> stringResource(R.string.listen_no_network_title)
+                            state == ListenState.Unavailable -> stringResource(R.string.listen_unavailable_title)
+                            state == ListenState.Ended -> stringResource(R.string.listen_ended_title)
+                            ready?.receiving == true -> stringResource(R.string.listen_receiving)
+                            ready != null -> stringResource(R.string.listen_ready)
+                            else -> stringResource(R.string.listen_status_idle)
+                        }
+                        val statusColor by animateColorAsState(
+                            targetValue = when {
+                                needsNetworkGrant || state == ListenState.NoNetwork || state == ListenState.Unavailable ->
+                                    colors.error
+                                ready?.receiving == true -> colors.primary
+                                ready != null || connecting -> colors.primary
+                                else -> colors.onSurfaceVariant
+                            },
+                            label = "listenStatusColor",
+                        )
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = statusColor,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+
+                    if (wide) {
+                        BackgroundRunShortcut(
+                            checked = runInBackground,
+                            onCheckedChange = { viewModel.set(Prefs.RUN_IN_BACKGROUND, it) },
+                            inline = true,
+                            minHeight = 56.dp,
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = { showGuide = true },
+                        modifier = Modifier
+                            .sizeIn(minHeight = if (wide) 56.dp else 48.dp)
+                            .dpadFocus(controlShape),
+                        shape = controlShape,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            modifier = Modifier.size(if (wide) 20.dp else 18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.listen_guide_btn),
+                            style = if (wide) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
+                        )
+                    }
+
+                    val openSettings = localNetwork == LocalNetworkAccess.SETTINGS
+                    val (actionIcon, actionLabel, onAction) = when {
+                        running -> Triple(Icons.Default.Stop, R.string.listen_stop, viewModel::stopListen)
+                        needsNetworkGrant -> Triple(
+                            if (openSettings) Icons.Default.Settings else Icons.Default.LockOpen,
+                            if (openSettings) R.string.btn_open_settings else R.string.listen_allow_network,
+                            onLocalNetwork,
+                        )
+                        else -> Triple(Icons.Default.PlayArrow, R.string.listen_start, viewModel::startListen)
+                    }
+
+                    FilledTonalButton(
+                        onClick = onAction,
+                        modifier = Modifier
+                            .sizeIn(
+                                minWidth = if (wide) 152.dp else 108.dp,
+                                minHeight = if (wide) 56.dp else 48.dp,
+                            )
+                            .dpadFocus(controlShape)
+                            .focusRequester(startFocus),
+                        shape = controlShape,
+                    ) {
+                        Icon(
+                            imageVector = actionIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(if (wide) 24.dp else 20.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(actionLabel),
+                            style = if (wide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+                if (!wide) {
+                    BackgroundRunShortcut(
+                        checked = runInBackground,
+                        onCheckedChange = { viewModel.set(Prefs.RUN_IN_BACKGROUND, it) },
+                        inline = false,
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun BackgroundRunShortcut(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    inline: Boolean,
+    minHeight: Dp = 56.dp,
+) {
+    ControlToggleShortcut(
+        inlineLabelRes = R.string.shortcut_run_in_background,
+        rowLabelRes = R.string.setting_run_in_background,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        inline = inline,
+        minHeight = minHeight,
+    )
+}
+
+@Composable
+internal fun ControlToggleShortcut(
+    inlineLabelRes: Int,
+    rowLabelRes: Int,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    inline: Boolean,
+    minHeight: Dp = 56.dp,
+    showDivider: Boolean = true,
+) {
+    val colors = MaterialTheme.colorScheme
+    if (inline) {
+        val shape = RoundedCornerShape(16.dp)
+        val containerColor = if (checked) colors.secondaryContainer else colors.surfaceContainerLow
+        val borderColor = if (checked) colors.primary.copy(alpha = 0.35f) else colors.outlineVariant
+        Row(
+            modifier = Modifier
+                .sizeIn(minHeight = minHeight)
+                .clip(shape)
+                .background(containerColor, shape)
+                .border(1.dp, borderColor, shape)
+                .dpadFocus(shape)
+                .toggleable(
+                    value = checked,
+                    role = Role.Switch,
+                    onValueChange = onCheckedChange,
+                )
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(inlineLabelRes),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                color = if (checked) colors.onSecondaryContainer else colors.onSurfaceVariant,
+            )
+            Switch(
+                checked = checked,
+                onCheckedChange = null,
+                modifier = Modifier.scale(0.8f),
+            )
+        }
+    } else {
+        if (showDivider) {
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
+            Spacer(Modifier.height(8.dp))
+        } else {
+            Spacer(Modifier.height(6.dp))
+        }
+        val rowShape = RoundedCornerShape(12.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(rowShape)
+                .dpadFocus(rowShape)
+                .toggleable(
+                    value = checked,
+                    role = Role.Switch,
+                    onValueChange = onCheckedChange,
+                )
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(rowLabelRes),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = colors.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(
+                checked = checked,
+                onCheckedChange = null,
+                modifier = Modifier.scale(0.85f),
+            )
         }
     }
 }

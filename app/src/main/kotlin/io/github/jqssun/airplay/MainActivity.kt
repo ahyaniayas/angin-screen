@@ -133,8 +133,9 @@ class MainActivity : ComponentActivity() {
     }
     
     private fun _refreshForeground() {
-        if (service?.serverState?.value == AirPlayService.ServerState.RUNNING) {
-            startService(Intent(this, AirPlayService::class.java))
+        val svc = service ?: return
+        if (svc.serverState.value == AirPlayService.ServerState.RUNNING || svc.isListenRunning()) {
+            ContextCompat.startForegroundService(this, Intent(this, AirPlayService::class.java))
         }
     }
 
@@ -200,10 +201,14 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // never stop mid-session
-        if (!viewModel.pref(Prefs.RUN_IN_BACKGROUND).value && !isChangingConfigurations &&
-            viewModel.serverState.value == AirPlayService.ServerState.RUNNING &&
-            viewModel.connectionCount.value == 0) {
-            viewModel.stopServer()
+        if (!viewModel.pref(Prefs.RUN_IN_BACKGROUND).value && !isChangingConfigurations) {
+            if (viewModel.serverState.value == AirPlayService.ServerState.RUNNING &&
+                viewModel.connectionCount.value == 0) {
+                viewModel.stopServer()
+            }
+            if (viewModel.isListenRunning() && !viewModel.isListenReceiving()) {
+                viewModel.stopListen()
+            }
         }
     }
 

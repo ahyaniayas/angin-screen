@@ -181,7 +181,7 @@ h1, h2, h3, p, ol { margin: 0; }
   filter: drop-shadow(12px 32px 28px #003e9259);
 }
 
-.installation, .help {
+.features, .installation, .help {
   display: grid;
   grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
   gap: 30px clamp(38px, 8vw, 110px);
@@ -189,13 +189,19 @@ h1, h2, h3, p, ol { margin: 0; }
   padding-block: clamp(38px, 6vw, 72px);
 }
 
-.installation { scroll-margin-top: 20px; }
-.installation h2, .help h2 {
+.features, .installation { scroll-margin-top: 20px; }
+.features h2, .installation h2, .help h2 {
   font-size: clamp(2rem, 4vw, 3.55rem);
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: -.06em;
 }
+
+.feature-list { display: flex; flex-direction: column; gap: 22px; }
+.feature-item { padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+.feature-item:last-child { padding-bottom: 0; border-bottom: 0; }
+.feature-item h3 { font-size: 1.15rem; letter-spacing: -.02em; }
+.feature-item p { margin-top: 6px; color: var(--secondary); }
 
 .install-intro { margin-top: 14px; max-width: 28rem; color: var(--secondary); font-size: 1.08rem; }
 .install-steps { padding-inline-start: 1.6rem; }
@@ -230,11 +236,11 @@ details summary::marker { color: var(--blue); }
   .hero h1 { font-size: clamp(3.25rem, 11.8vw, 5.25rem); }
   .hero-art { height: clamp(210px, 65vw, 360px); }
   .hero-art img { width: clamp(126px, 34vw, 183px); }
-  .installation, .help { grid-template-columns: 1fr; gap: 18px; }
+  .features, .installation, .help { grid-template-columns: 1fr; gap: 18px; }
 }
 
-@media (max-width: 520px) {
-  .site-header .nav-guide { display: none; }
+@media (max-width: 560px) {
+  .site-header .nav-features, .site-header .nav-guide { display: none; }
 }
 
 @media (max-width: 350px) {

@@ -110,7 +110,12 @@
     <string name="setting_boot_auto_start">Start server at boot</string>
     <string name="setting_boot_auto_start_desc">Start the AirPlay server when the device starts</string>
     <string name="setting_run_in_background">Run in background</string>
-    <string name="setting_run_in_background_desc">Keep the server running after leaving the app</string>
+    <string name="setting_run_in_background_desc">Keep AirPlay and Listen active after leaving the app</string>
+    <string name="shortcut_run_in_background">Run in background</string>
+    <string name="shortcut_low_latency">Low latency</string>
+    <string name="setting_casting_low_latency">Low-latency mode</string>
+    <string name="setting_casting_low_latency_desc">Minimize audio buffer and boost video decoder speed for faster response on stable Wi-Fi</string>
+    <string name="cd_edit_setting">Press OK to edit %1$s</string>
 
     <!-- Settings: Connection -->
     <string name="setting_miracast">Miracast</string>

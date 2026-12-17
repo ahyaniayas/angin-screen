@@ -604,6 +604,8 @@ private fun OverviewContent(
     val grant = state != ServerState.RUNNING && localNetwork != LocalNetworkAccess.GRANTED
     val connections by viewModel.connectionCount.collectAsState()
     val serverName by viewModel.pref(Prefs.SERVER_NAME).collectAsState()
+    val runInBackground by viewModel.pref(Prefs.RUN_IN_BACKGROUND).collectAsState()
+    val lowLatency by viewModel.pref(Prefs.LOW_LATENCY).collectAsState()
     val videoResolution by viewModel.videoResolution.collectAsState()
     val idlePreview by viewModel.pref(Prefs.IDLE_PREVIEW).collectAsState()
     val mirroringActive by viewModel.mirroringActive.collectAsState()
@@ -779,6 +781,22 @@ private fun OverviewContent(
                         state == ServerState.RUNNING -> Triple(Icons.Default.Stop, R.string.btn_stop, viewModel::stopServer)
                         else -> Triple(Icons.Default.PlayArrow, R.string.btn_start, viewModel::startServer)
                     }
+                    if (largeControls) {
+                        ControlToggleShortcut(
+                            inlineLabelRes = R.string.shortcut_low_latency,
+                            rowLabelRes = R.string.setting_casting_low_latency,
+                            checked = lowLatency,
+                            onCheckedChange = viewModel::setCastingLowLatency,
+                            inline = true,
+                            minHeight = 64.dp,
+                        )
+                        BackgroundRunShortcut(
+                            checked = runInBackground,
+                            onCheckedChange = { viewModel.set(Prefs.RUN_IN_BACKGROUND, it) },
+                            inline = true,
+                            minHeight = 64.dp,
+                        )
+                    }
                     FilledTonalButton(
                         onClick = action,
                         modifier = Modifier
@@ -801,6 +819,24 @@ private fun OverviewContent(
                             style = if (largeControls) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge
                         )
                     }
+                }
+                if (!largeControls) {
+                    ControlToggleShortcut(
+                        inlineLabelRes = R.string.shortcut_low_latency,
+                        rowLabelRes = R.string.setting_casting_low_latency,
+                        checked = lowLatency,
+                        onCheckedChange = viewModel::setCastingLowLatency,
+                        inline = false,
+                        showDivider = true,
+                    )
+                    ControlToggleShortcut(
+                        inlineLabelRes = R.string.shortcut_run_in_background,
+                        rowLabelRes = R.string.setting_run_in_background,
+                        checked = runInBackground,
+                        onCheckedChange = { viewModel.set(Prefs.RUN_IN_BACKGROUND, it) },
+                        inline = false,
+                        showDivider = false,
+                    )
                 }
             }
         }

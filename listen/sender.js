@@ -15,6 +15,8 @@ const copy = {
     qrPaired: 'Tautan QR siap disambungkan',
     pinLabel: 'PIN penyambungan TV',
     pinNeeded: 'Masukkan 6 digit PIN yang tampil di layar TV.',
+    echoCancelTitle: 'Peredam gema',
+    echoCancelDesc: 'Cegah dengung speaker TV (matikan untuk latensi tercepat)',
     keepAwakeTitle: 'Layar tetap menyala',
     keepAwakeDesc: 'Cegah mikrofon mati & redup otomatis hemat baterai',
     keepAwakeUnsupported: 'Redup otomatis aktif (jaga layar ponsel tidak terkunci)',
@@ -26,8 +28,8 @@ const copy = {
     exitReconnectBtn: 'Keluar sesi ini dan hubungkan ulang',
     waitingMic: 'Menunggu izin mikrofon…',
     lowSampleRate: 'Laju sampel mikrofon terlalu rendah.',
-    liveStatus: 'Mikrofon aktif. Layar akan meredup otomatis untuk hemat baterai.',
-    liveStatusNoAwake: 'Mikrofon aktif. Suara dikirim langsung ke TV.',
+    liveStatus: 'Mikrofon aktif (latensi rendah). Layar meredup otomatis untuk hemat baterai.',
+    liveStatusNoAwake: 'Mikrofon aktif (latensi rendah). Suara dikirim langsung ke TV.',
     stoppedStatus: 'Mikrofon dihentikan.',
     micDenied: 'Izin mikrofon belum diberikan di browser.',
     httpsRequired: 'Buka halaman melalui HTTPS agar browser dapat mengakses mikrofon.',
@@ -54,6 +56,8 @@ const copy = {
     qrPaired: 'QR pairing link ready',
     pinLabel: 'TV pairing PIN',
     pinNeeded: 'Enter the 6-digit PIN shown on the TV screen.',
+    echoCancelTitle: 'Echo cancellation',
+    echoCancelDesc: 'Prevent TV speaker feedback (turn off for lowest latency)',
     keepAwakeTitle: 'Keep screen awake',
     keepAwakeDesc: 'Prevent mic sleep & auto-dim to save battery',
     keepAwakeUnsupported: 'Auto-dim enabled (keep your phone unlocked)',
@@ -65,8 +69,8 @@ const copy = {
     exitReconnectBtn: 'Leave this session and reconnect',
     waitingMic: 'Waiting for microphone permission…',
     lowSampleRate: 'Microphone sample rate is too low.',
-    liveStatus: 'Microphone is live. Screen will auto-dim to save battery.',
-    liveStatusNoAwake: 'Microphone is live. Audio is streaming to the TV.',
+    liveStatus: 'Microphone live (low latency). Screen will auto-dim to save battery.',
+    liveStatusNoAwake: 'Microphone live (low latency). Audio is streaming to the TV.',
     stoppedStatus: 'Microphone stopped.',
     micDenied: 'Microphone permission was not granted.',
     httpsRequired: 'Open this page over HTTPS so the browser can access the microphone.',
@@ -101,6 +105,7 @@ const form = document.querySelector('#connect');
 const manual = document.querySelector('#manual');
 const qrReady = document.querySelector('#qr-ready');
 const pin = document.querySelector('#pin');
+const echoCancelInput = document.querySelector('#echo-cancel');
 const keepAwakeInput = document.querySelector('#keep-awake');
 const awakeDesc = document.querySelector('#awake-desc');
 const start = document.querySelector('#start');
@@ -130,12 +135,26 @@ if (code) {
 }
 
 const AUTO_DIM_MS = 12_000;
+const MAX_WS_BUFFERED_BYTES = 1920; // Drop frames locally if >60ms queued in socket
 let current = null;
 let timerId = null;
 let autoDimId = null;
 let wakeSentinel = null;
 
 const locked = () => !window.isSecureContext || !navigator.mediaDevices?.getUserMedia;
+
+function micConstraints() {
+  const dsp = echoCancelInput.checked;
+  return {
+    audio: {
+      channelCount: 1,
+      echoCancellation: dsp,
+      noiseSuppression: dsp,
+      autoGainControl: dsp,
+      latency: 0.01,
+    },
+  };
+}
 
 async function syncWakeLock() {
   const shouldHold = Boolean(current) && keepAwakeInput.checked && document.visibilityState === 'visible';
@@ -261,11 +280,11 @@ function measureLevel(buffer) {
   const samples = new Int16Array(buffer);
   if (!samples.length) return 0;
   let sumSquares = 0;
-  for (let i = 0; i < samples.length; i += 4) {
+  for (let i = 0; i < samples.length; i += 2) {
     const normalized = samples[i] / 32768;
     sumSquares += normalized * normalized;
   }
-  const rms = Math.sqrt(sumSquares / Math.ceil(samples.length / 4));
+  const rms = Math.sqrt(sumSquares / Math.ceil(samples.length / 2));
   if (rms < 0.008) return 0;
   if (rms < 0.022) return 1;
   if (rms < 0.048) return 2;
@@ -294,10 +313,15 @@ function releaseToken(sender) {
 function finish(session, message, expired = false) {
   if (current !== session) return;
   current = null;
+  session.closing = true;
   session.abort.abort();
+  if (session.ws && session.ws.readyState <= WebSocket.OPEN) {
+    try { session.ws.close(); } catch {}
+  }
+  session.source?.disconnect();
   session.stream?.getTracks().forEach(track => track.stop());
   session.context?.close().catch(() => {});
-  releaseToken(session.sender);
+  if (!session.wsOpened) releaseToken(session.sender);
   idle(message, expired);
 }
 
@@ -315,6 +339,60 @@ function joinError(statusCode) {
   return new SessionError(t('unreachableJoin'), false);
 }
 
+function openAudioSocket(session, sender) {
+  return new Promise((resolve, reject) => {
+    const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = new URL('api/ws', `${wsProtocol}//${location.host}${location.pathname}`);
+    const ws = new WebSocket(wsUrl);
+    ws.binaryType = 'arraybuffer';
+    let settled = false;
+
+    ws.addEventListener('open', () => {
+      settled = true;
+      session.ws = ws;
+      session.wsOpened = true;
+      ws.send('Bearer ' + sender);
+      resolve(ws);
+    });
+
+    ws.addEventListener('error', () => {
+      if (!settled) {
+        settled = true;
+        reject(new SessionError(t('unreachableJoin'), true));
+      }
+    });
+
+    ws.addEventListener('close', () => {
+      if (!settled) {
+        settled = true;
+        reject(new SessionError(t('disconnectedSession'), true));
+      } else if (!session.closing && current === session) {
+        finish(session, t('disconnectedSession'), true);
+      }
+    });
+  });
+}
+
+function attachStreamToWorklet(session, stream) {
+  const previousStream = session.stream;
+  const previousSource = session.source;
+  session.stream = stream;
+  const source = session.context.createMediaStreamSource(stream);
+  session.source = source;
+  source.connect(session.worklet);
+  if (previousSource) {
+    try { previousSource.disconnect(); } catch {}
+  }
+  if (previousStream && previousStream !== stream) {
+    previousStream.getTracks().forEach(track => track.stop());
+  }
+  stream.getAudioTracks()[0].addEventListener('ended', () => {
+    if (current === session && session.stream === stream) {
+      finish(session, t('stoppedStatus'), false);
+    }
+  });
+}
+
 async function beginSession() {
   if (current || locked()) return;
   if (!code && !/^\d{6}$/.test(pin.value.trim())) {
@@ -323,26 +401,26 @@ async function beginSession() {
     return;
   }
 
-  const session = { abort: new AbortController(), sending: false };
+  const session = { abort: new AbortController(), closing: false, wsOpened: false };
   current = session;
   setVisualState('connecting');
   status.textContent = t('waitingMic');
   syncWakeLock();
 
   try {
-    session.context = new AudioContext();
+    session.context = new AudioContext({ latencyHint: 'interactive' });
     const resumed = session.context.resume();
     resumed.catch(() => {});
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-    });
+    const stream = await navigator.mediaDevices.getUserMedia(micConstraints());
     if (current !== session) {
       stream.getTracks().forEach(track => track.stop());
       return;
     }
-    session.stream = stream;
     await resumed;
-    if (session.context.sampleRate < 16_000) throw new SessionError(t('lowSampleRate'));
+    if (session.context.sampleRate < 16_000) {
+      stream.getTracks().forEach(track => track.stop());
+      throw new SessionError(t('lowSampleRate'));
+    }
     await session.context.audioWorklet.addModule('capture.js');
 
     const response = await fetch('api/join', {
@@ -351,18 +429,32 @@ async function beginSession() {
       body: JSON.stringify(code ? { code } : { pin: pin.value.trim() }),
       signal: session.abort.signal,
     });
-    if (!response.ok) throw joinError(response.status);
+    if (!response.ok) {
+      stream.getTracks().forEach(track => track.stop());
+      throw joinError(response.status);
+    }
 
     const { sender } = await response.json();
-    if (current !== session) return releaseToken(sender);
+    if (current !== session) {
+      stream.getTracks().forEach(track => track.stop());
+      return releaseToken(sender);
+    }
     session.sender = sender;
 
-    const source = session.context.createMediaStreamSource(stream);
+    let ws = null;
+    try {
+      ws = await openAudioSocket(session, sender);
+    } catch {
+      ws = null;
+    }
+    if (current !== session) return;
+
     const worklet = new AudioWorkletNode(session.context, 'listen-capture');
+    session.worklet = worklet;
     const silent = session.context.createGain();
     silent.gain.value = 0;
-    source.connect(worklet).connect(silent).connect(session.context.destination);
-    stream.getAudioTracks()[0].addEventListener('ended', () => finish(session, t('stoppedStatus')));
+    worklet.connect(silent).connect(session.context.destination);
+    attachStreamToWorklet(session, stream);
 
     worklet.port.onmessage = async ({ data }) => {
       if (current !== session) return;
@@ -372,7 +464,16 @@ async function beginSession() {
       } else {
         micStage.dataset.level = level;
       }
-      // Keep at most one waiting chunk so a slow upload cannot delay later speech.
+
+      // Primary ultra-low-latency path: binary WebSocket streaming
+      if (ws) {
+        if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount <= MAX_WS_BUFFERED_BYTES) {
+          ws.send(data);
+        }
+        return;
+      }
+
+      // Fallback path if a browser/proxy blocked WebSocket upgrade
       session.pending = data;
       if (session.sending) return;
       session.sending = true;
@@ -419,6 +520,21 @@ async function beginSession() {
 pin.addEventListener('input', () => {
   const digits = pin.value.replace(/\D+/g, '').slice(0, 6);
   if (pin.value !== digits) pin.value = digits;
+});
+
+echoCancelInput.addEventListener('change', async () => {
+  const session = current;
+  if (!session?.worklet) return;
+  try {
+    const nextStream = await navigator.mediaDevices.getUserMedia(micConstraints());
+    if (current !== session) {
+      nextStream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    attachStreamToWorklet(session, nextStream);
+  } catch {
+    // Keep existing stream if hot-swapping constraints fails
+  }
 });
 
 keepAwakeInput.addEventListener('change', () => {
@@ -475,7 +591,6 @@ exitBtn.addEventListener('click', () => {
   pin.required = true;
   pin.value = '';
   window.close();
-  // Fallback if the browser refuses to close a manually opened tab
   setTimeout(() => {
     if (!document.hidden) {
       idle(t('fallbackReconnect'), false);

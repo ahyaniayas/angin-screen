@@ -15,7 +15,7 @@ import io.github.jqssun.airplay.Pref
 import io.github.jqssun.airplay.Prefs
 import io.github.jqssun.airplay.audio.TrackInfo
 import io.github.jqssun.airplay.get
-import io.github.jqssun.airplay.listen.ListenReceiver
+import io.github.jqssun.airplay.listen.ListenState
 import io.github.jqssun.airplay.observe
 import io.github.jqssun.airplay.service.AirPlayService
 import io.github.jqssun.airplay.service.AirPlayService.ServerState
@@ -82,7 +82,9 @@ data class DebugInfo(
 class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app) {
 
     private val prefs = app.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE)
-    internal val listenReceiver = ListenReceiver(app, viewModelScope)
+    private val _listenState = MutableStateFlow<ListenState>(ListenState.Idle)
+    internal val listenState: StateFlow<ListenState> = _listenState.asStateFlow()
+    private var listenStateJob: Job? = null
     private val logFile = File(app.filesDir, "airplay_logs.txt")
     private var service: AirPlayService? = null
     val dacpPlayer: Player? get() = service?.dacpPlayer
@@ -126,6 +128,14 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
         prefs.edit {
             putString(Prefs.RESOLUTION.key, quality.resolution)
             putInt(Prefs.MAX_FPS.key, quality.maxFps)
+        }
+    }
+
+    fun setCastingLowLatency(enabled: Boolean) {
+        prefs.edit {
+            putBoolean(Prefs.LOW_LATENCY.key, enabled)
+            putString(Prefs.OPERATING_RATE.key, if (enabled) Prefs.ON else Prefs.AUTO)
+            putInt(Prefs.AUDIO_ADAPTIVE_STEP.key, if (enabled) 0 else Prefs.AUDIO_ADAPTIVE_STEP.def)
         }
     }
 
@@ -272,10 +282,17 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
     // service binding
     fun bindService(svc: AirPlayService) {
         service = svc
+        listenStateJob?.cancel()
+        _listenState.value = svc.listenReceiver.state.value
+        listenStateJob = viewModelScope.launch {
+            svc.listenReceiver.state.collect { _listenState.value = it }
+        }
         updateFromService()
     }
 
     fun unbindService() {
+        listenStateJob?.cancel()
+        listenStateJob = null
         service = null
     }
 
@@ -286,6 +303,20 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
     fun stopServer() {
         service?.stopServer()
     }
+
+    internal fun startListen() {
+        service?.startListen()
+    }
+
+    internal fun stopListen() {
+        service?.stopListen()
+    }
+
+    internal fun isListenRunning(): Boolean =
+        _listenState.value.let { it == ListenState.Connecting || it is ListenState.Ready }
+
+    internal fun isListenReceiving(): Boolean =
+        (_listenState.value as? ListenState.Ready)?.receiving == true
 
     fun onSurfaceAvailable(surface: Surface) {
         service?.setVideoSurface(surface)

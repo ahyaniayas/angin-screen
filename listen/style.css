@@ -376,8 +376,11 @@ body[data-state="live"] .mic-core {
   outline-offset: 0;
 }
 
-/* Keep Awake Switch Row */
+/* Echo Cancellation & Keep Awake Switch Rows */
 .power-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   margin-bottom: 0.9rem;
 }
 

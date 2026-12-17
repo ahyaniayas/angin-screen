@@ -8,23 +8,37 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -206,6 +220,13 @@ fun SettingsScreen(viewModel: MainViewModel) {
                 viewModel.setMirroringQuality(quality)
                 notifyDisplayChange(quality.resolution != resolution, quality.maxFps != maxFps)
             }
+        )
+
+        SettingSwitch(
+            title = stringResource(R.string.setting_casting_low_latency),
+            description = stringResource(R.string.setting_casting_low_latency_desc),
+            checked = lowLatency,
+            onCheckedChange = viewModel::setCastingLowLatency
         )
 
         SettingSwitch(
@@ -540,8 +561,40 @@ private fun SettingResolution(
     val isPreset = (presets + devicePresets).any { it.first == value }
     var editing by remember { mutableStateOf(false) }
     val parts = if (!isPreset && value.contains("x")) value.split("x", limit = 2) else listOf("", "")
-    var width by remember(value) { mutableStateOf(if (isPreset) "" else parts[0]) }
-    var height by remember(value) { mutableStateOf(if (isPreset) "" else parts.getOrElse(1) { "" }) }
+    var width by remember(value) { mutableStateOf(TextFieldValue(if (isPreset) "" else parts[0], TextRange(if (isPreset) 0 else parts[0].length))) }
+    var height by remember(value) {
+        val hStr = if (isPreset) "" else parts.getOrElse(1) { "" }
+        mutableStateOf(TextFieldValue(hStr, TextRange(hStr.length)))
+    }
+    val widthFocus = remember { FocusRequester() }
+    val heightFocus = remember { FocusRequester() }
+    val customDisplayFocus = remember { FocusRequester() }
+    var restoreFocus by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    fun commitCustom() {
+        val w = width.text.toIntOrNull()
+        val h = height.text.toIntOrNull()
+        if (w != null && w > 0 && h != null && h > 0) {
+            onValueChange("${w}x${h}")
+        }
+    }
+
+    LaunchedEffect(editing, restoreFocus) {
+        if (editing) {
+            if (widthFocus.requestFocusUntilLanded()) keyboard?.show()
+        } else if (restoreFocus) {
+            restoreFocus = false
+            customDisplayFocus.requestFocusUntilLanded()
+        }
+    }
+
+    BackHandler(enabled = editing) {
+        commitCustom()
+        keyboard?.hide()
+        restoreFocus = !isPreset || (width.text.toIntOrNull() ?: 0) > 0
+        editing = false
+    }
 
     ListItem(
         headlineContent = { Text(stringResource(R.string.setting_resolution)) },
@@ -555,7 +608,8 @@ private fun SettingResolution(
                         selected = value == key && !editing,
                         onClick = {
                             editing = false
-                            width = ""; height = ""
+                            width = TextFieldValue("")
+                            height = TextFieldValue("")
                             onValueChange(key)
                         },
                         label = { Text(label) },
@@ -570,40 +624,76 @@ private fun SettingResolution(
                     )
                     devicePresets.forEach { (key, label) -> presetChip(key, label) }
                 }
-                if (editing || !isPreset) {
+                if (editing) {
+                    var anyFocused by remember { mutableStateOf(false) }
+                    var widthFocused by remember { mutableStateOf(false) }
+                    var heightFocused by remember { mutableStateOf(false) }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = width,
-                            onValueChange = { width = it.filter { c -> c.isDigit() }.take(5) },
+                            onValueChange = { next ->
+                                val filtered = next.text.filter { c -> c.isDigit() }.take(5)
+                                width = next.copy(text = filtered, selection = TextRange(filtered.length))
+                            },
                             singleLine = true,
                             label = { Text(stringResource(R.string.setting_resolution_width)) },
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Number,
                                 imeAction = ImeAction.Next
                             ),
-                            modifier = Modifier.weight(1f)
+                            keyboardActions = KeyboardActions(onNext = { heightFocus.requestFocus() }),
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(widthFocus)
+                                .onFocusChanged {
+                                    widthFocused = it.isFocused
+                                    if (it.isFocused) anyFocused = true
+                                    else if (anyFocused && !heightFocused) {
+                                        commitCustom()
+                                        editing = false
+                                    }
+                                }
                         )
                         OutlinedTextField(
                             value = height,
-                            onValueChange = { height = it.filter { c -> c.isDigit() }.take(5) },
+                            onValueChange = { next ->
+                                val filtered = next.text.filter { c -> c.isDigit() }.take(5)
+                                height = next.copy(text = filtered, selection = TextRange(filtered.length))
+                            },
                             singleLine = true,
                             label = { Text(stringResource(R.string.setting_resolution_height)) },
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Number,
                                 imeAction = ImeAction.Done
                             ),
-                            keyboardActions = doneAndHide {
-                                val w = width.toIntOrNull()
-                                val h = height.toIntOrNull()
-                                if (w != null && w > 0 && h != null && h > 0) {
-                                    onValueChange("${w}x${h}")
-                                    editing = false
+                            keyboardActions = KeyboardActions(onDone = {
+                                commitCustom()
+                                keyboard?.hide()
+                                restoreFocus = true
+                                editing = false
+                            }),
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(heightFocus)
+                                .onFocusChanged {
+                                    heightFocused = it.isFocused
+                                    if (it.isFocused) anyFocused = true
+                                    else if (anyFocused && !widthFocused) {
+                                        commitCustom()
+                                        editing = false
+                                    }
                                 }
-                            },
-                            modifier = Modifier.weight(1f)
                         )
                     }
+                } else if (!isPreset) {
+                    Spacer(Modifier.height(8.dp))
+                    ClickToEditBox(
+                        label = stringResource(R.string.chip_custom),
+                        value = value,
+                        focusRequester = customDisplayFocus,
+                        onClick = { editing = true },
+                    )
                 }
             }
         }
@@ -611,9 +701,49 @@ private fun SettingResolution(
 }
 
 @Composable
-private fun doneAndHide(commit: () -> Unit): KeyboardActions {
-    val keyboard = LocalSoftwareKeyboardController.current
-    return KeyboardActions(onDone = { commit(); keyboard?.hide() })
+private fun ClickToEditBox(
+    label: String,
+    value: String,
+    focusRequester: FocusRequester,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(8.dp)
+    val editDesc = stringResource(R.string.cd_edit_setting, label)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, colors.outline, shape)
+            .focusRequester(focusRequester)
+            .dpadFocus(shape)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "$label: $value. $editDesc" }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.onSurface,
+            )
+        }
+        Icon(
+            imageVector = Icons.Default.Edit,
+            contentDescription = null,
+            tint = colors.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+    }
 }
 
 @Composable
@@ -624,29 +754,98 @@ private fun SettingTextField(
     description: String? = null,
     range: IntRange? = null
 ) {
-    var text by remember(value) { mutableStateOf(value) }
-    val valid = range == null || text.toIntOrNull()?.let { it in range } == true
+    var editing by remember { mutableStateOf(false) }
+    var text by remember(value) { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val valid = range == null || text.text.toIntOrNull()?.let { it in range } == true
+    val displayFocus = remember { FocusRequester() }
+    val inputFocus = remember { FocusRequester() }
+    var restoreFocus by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+
     fun save() {
-        if (valid && text != value) onCommit(text)
+        if (valid && text.text != value) onCommit(text.text)
+        else if (!valid) text = TextFieldValue(value, TextRange(value.length))
     }
-    OutlinedTextField(
-        value = text,
-        onValueChange = { text = if (range == null) it else it.filter { c -> c.isDigit() }.take(6) },
-        label = { Text(label) },
-        supportingText = description?.let { { Text(it) } },
-        singleLine = true,
-        isError = !valid,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = if (range == null) KeyboardType.Text else KeyboardType.Number,
-            imeAction = ImeAction.Done
-        ),
-        keyboardActions = doneAndHide(::save),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 8.dp)
-            .onFocusChanged { if (!it.isFocused) save() }
-    )
+
+    LaunchedEffect(editing, restoreFocus) {
+        if (editing) {
+            text = TextFieldValue(value, TextRange(value.length))
+            if (inputFocus.requestFocusUntilLanded()) keyboard?.show()
+        } else if (restoreFocus) {
+            restoreFocus = false
+            displayFocus.requestFocusUntilLanded()
+        }
+    }
+
+    BackHandler(enabled = editing) {
+        save()
+        keyboard?.hide()
+        restoreFocus = true
+        editing = false
+    }
+
+    if (editing) {
+        var hadFocus by remember { mutableStateOf(false) }
+        OutlinedTextField(
+            value = text,
+            onValueChange = { next ->
+                if (range == null) {
+                    text = next
+                } else {
+                    val filtered = next.text.filter { c -> c.isDigit() }.take(6)
+                    text = next.copy(text = filtered, selection = TextRange(filtered.length))
+                }
+            },
+            label = { Text(label) },
+            supportingText = description?.let { { Text(it) } },
+            singleLine = true,
+            isError = !valid,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (range == null) KeyboardType.Text else KeyboardType.Number,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = {
+                save()
+                keyboard?.hide()
+                restoreFocus = true
+                editing = false
+            }),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 8.dp)
+                .focusRequester(inputFocus)
+                .onFocusChanged {
+                    if (it.isFocused) hadFocus = true
+                    else if (hadFocus) {
+                        save()
+                        editing = false
+                    }
+                }
+        )
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 8.dp)
+        ) {
+            ClickToEditBox(
+                label = label,
+                value = value,
+                focusRequester = displayFocus,
+                onClick = { editing = true },
+            )
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -661,7 +860,34 @@ private fun SettingChipField(
 ) {
     val isPreset = presets.any { it.first == value }
     var editing by remember { mutableStateOf(false) }
-    var text by remember(value) { mutableStateOf(if (isPreset) "" else value) }
+    var text by remember(value) {
+        val initial = if (isPreset) "" else value
+        mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
+    }
+    val inputFocus = remember { FocusRequester() }
+    val customDisplayFocus = remember { FocusRequester() }
+    var restoreFocus by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    fun commitCustom() {
+        if (text.text.isNotBlank()) onValueChange(text.text)
+    }
+
+    LaunchedEffect(editing, restoreFocus) {
+        if (editing) {
+            if (inputFocus.requestFocusUntilLanded()) keyboard?.show()
+        } else if (restoreFocus) {
+            restoreFocus = false
+            customDisplayFocus.requestFocusUntilLanded()
+        }
+    }
+
+    BackHandler(enabled = editing) {
+        commitCustom()
+        keyboard?.hide()
+        restoreFocus = !isPreset || text.text.isNotBlank()
+        editing = false
+    }
 
     ListItem(
         headlineContent = { Text(title) },
@@ -669,7 +895,7 @@ private fun SettingChipField(
             Column {
                 Text(description)
                 Spacer(Modifier.height(8.dp))
-                ChipRow(if (editing) "" else value, presets, { editing = false; text = ""; onValueChange(it) }) {
+                ChipRow(if (editing) "" else value, presets, { editing = false; text = TextFieldValue(""); onValueChange(it) }) {
                     FilterChip(
                         selected = !isPreset || editing,
                         onClick = { editing = true },
@@ -677,7 +903,8 @@ private fun SettingChipField(
                         modifier = Modifier.dpadFocus()
                     )
                 }
-                if (editing || !isPreset) {
+                if (editing) {
+                    var hadFocus by remember { mutableStateOf(false) }
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = text,
@@ -688,13 +915,30 @@ private fun SettingChipField(
                             keyboardType = keyboardType,
                             imeAction = ImeAction.Done
                         ),
-                        keyboardActions = doneAndHide {
-                            if (text.isNotBlank()) {
-                                onValueChange(text)
-                                editing = false
+                        keyboardActions = KeyboardActions(onDone = {
+                            commitCustom()
+                            keyboard?.hide()
+                            restoreFocus = true
+                            editing = false
+                        }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(inputFocus)
+                            .onFocusChanged {
+                                if (it.isFocused) hadFocus = true
+                                else if (hadFocus) {
+                                    commitCustom()
+                                    editing = false
+                                }
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else if (!isPreset) {
+                    Spacer(Modifier.height(8.dp))
+                    ClickToEditBox(
+                        label = placeholder,
+                        value = value,
+                        focusRequester = customDisplayFocus,
+                        onClick = { editing = true },
                     )
                 }
             }

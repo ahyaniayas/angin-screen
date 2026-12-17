@@ -1,5 +1,5 @@
 const outputRate = 16_000;
-const samplesPerChunk = 1280;
+const samplesPerChunk = 320; // 20 ms at 16 kHz mono PCM16 (640 bytes)
 
 class Capture extends AudioWorkletProcessor {
   phase = 0;

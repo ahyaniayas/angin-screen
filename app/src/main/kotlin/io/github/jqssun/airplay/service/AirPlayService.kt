@@ -52,6 +52,8 @@ import io.github.jqssun.airplay.discovery.MdnsService
 import io.github.jqssun.airplay.discovery.NsdServiceManager
 import io.github.jqssun.airplay.discovery.UsbMdnsAdvertiser
 import io.github.jqssun.airplay.download.VideoDownloader
+import io.github.jqssun.airplay.listen.ListenReceiver
+import io.github.jqssun.airplay.listen.ListenState
 import io.github.jqssun.airplay.renderer.AirPlayVideoPlayer
 import io.github.jqssun.airplay.renderer.AudioRenderer
 import io.github.jqssun.airplay.renderer.VideoRenderer
@@ -85,7 +87,9 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     private var nsdManager: NsdServiceManager? = null
     private var usbAdvertiser: UsbMdnsAdvertiser? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private var listenWakeLock: PowerManager.WakeLock? = null
     private var foregroundStarted = false
+    internal val listenReceiver by lazy { ListenReceiver(applicationContext, lifecycleScope) }
     private var lastOrientation = Configuration.ORIENTATION_UNDEFINED
     private var appliedDisplaySettings: DisplaySettings? = null
 
@@ -337,6 +341,11 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                 .collect { audioRenderer.updateConfig(it) }
         }
         lifecycleScope.launch {
+            prefs.observe { this[Prefs.OPERATING_RATE] }.collect {
+                videoRenderer.selector.maxOperatingRate = Prefs.forced(it)
+            }
+        }
+        lifecycleScope.launch {
             prefs.observe { this[Prefs.SYNC_CLIENT_VOLUME] }.collect {
                 _syncClientVol = it
                 _clientVolDriveEnd()
@@ -364,6 +373,17 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                     prefs.displaySettings() != appliedDisplaySettings
                 ) {
                     _restartServer()
+                }
+            }
+        }
+        lifecycleScope.launch {
+            listenReceiver.state.collect { state ->
+                val active = state == ListenState.Connecting || state is ListenState.Ready
+                if (!active) {
+                    _releaseListenWakeLock()
+                    _syncServiceLifecycle()
+                } else if (foregroundStarted) {
+                    _updateMediaNotification()
                 }
             }
         }
@@ -541,24 +561,57 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         wakeLock?.release()
         wakeLock = null
         _serverState.value = ServerState.ERROR
-        if (foregroundStarted) {
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-            foregroundStarted = false
+        _syncServiceLifecycle()
+    }
+
+    internal fun isListenRunning(): Boolean =
+        listenReceiver.state.value.let { it == ListenState.Connecting || it is ListenState.Ready }
+
+    internal fun isListenReceiving(): Boolean =
+        (listenReceiver.state.value as? ListenState.Ready)?.receiving == true
+
+    internal fun startListen() {
+        if (isListenRunning()) return
+        if (listenWakeLock == null) {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            listenWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "airplay:listen").apply { acquire() }
+        }
+        ContextCompat.startForegroundService(this, Intent(this, AirPlayService::class.java))
+        promoteToForeground()
+        listenReceiver.start()
+    }
+
+    internal fun stopListen() {
+        listenReceiver.stop()
+        _releaseListenWakeLock()
+        _syncServiceLifecycle()
+    }
+
+    private fun _releaseListenWakeLock() {
+        listenWakeLock?.let { if (it.isHeld) it.release() }
+        listenWakeLock = null
+    }
+
+    private fun _syncServiceLifecycle() {
+        if (_serverState.value != ServerState.RUNNING && !isListenRunning()) {
+            if (foregroundStarted) {
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                foregroundStarted = false
+            }
+            stopSelf()
         }
     }
 
     fun stopServer() {
         _shutdown()
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        foregroundStarted = false
-        stopSelf()
+        _syncServiceLifecycle()
     }
 
     private fun _restartServer() {
         if (_serverState.value != ServerState.RUNNING) return
         _shutdown()
         _startServer(ensureServiceStarted = false)
-        if (_serverState.value != ServerState.RUNNING) stopSelf()
+        if (_serverState.value != ServerState.RUNNING) _syncServiceLifecycle()
     }
 
     private fun _shutdown() {
@@ -655,7 +708,13 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onDestroy() {
-        stopServer()
+        listenReceiver.stop()
+        _releaseListenWakeLock()
+        _shutdown()
+        if (foregroundStarted) {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            foregroundStarted = false
+        }
         dacpPlayer.release()
         mediaReceiver?.let {
             try { unregisterReceiver(it) } catch (_: Exception) {}
@@ -1197,7 +1256,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     private fun _updateMediaNotification() {
-        if (_serverState.value != ServerState.RUNNING) return
+        if (_serverState.value != ServerState.RUNNING && !isListenRunning()) return
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(NOTIFICATION_ID, _buildMediaNotification())
     }

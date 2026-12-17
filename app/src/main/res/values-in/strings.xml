@@ -28,6 +28,13 @@
     <string name="update_permission_required">Izinkan Angin Screen memasang aplikasi di pengaturan Android, lalu kembali ke sini.</string>
     <string name="update_installer_unavailable">Pemasang aplikasi Android tidak dapat dibuka di perangkat ini.</string>
     <string name="setting_server_name">Nama TV</string>
+    <string name="setting_run_in_background">Jalankan di latar belakang</string>
+    <string name="setting_run_in_background_desc">Pertahankan AirPlay dan Mendengar tetap aktif saat keluar dari aplikasi</string>
+    <string name="shortcut_run_in_background">Latar belakang</string>
+    <string name="shortcut_low_latency">Latensi rendah</string>
+    <string name="setting_casting_low_latency">Mode latensi rendah</string>
+    <string name="setting_casting_low_latency_desc">Kecilkan buffer audio dan pacu dekoder video untuk respons lebih cepat di Wi-Fi stabil</string>
+    <string name="cd_edit_setting">Tekan OK untuk mengubah %1$s</string>
     <string name="setting_miracast">Miracast</string>
     <string name="setting_miracast_unavailable">Angin Screen belum bisa menerima Miracast. Jika perangkat punya penerima Miracast bawaan, gunakan fitur pencerminan layar dari sistem.</string>
     <string name="setting_miracast_no_wifi_direct">Android tidak melaporkan dukungan Wi-Fi Direct di perangkat ini. Miracast tidak tersedia di Angin Screen.</string>
