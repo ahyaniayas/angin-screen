@@ -20,16 +20,16 @@ APK universal ini menargetkan Google TV dan Android TV berbasis Android 6.0/API 
 - Mirroring memakai decoder video Android dan menyertakan audio. Layar mengikuti rasio konten sumber.
 - Jika TV tidak muncul, periksa jaringan kedua perangkat. Jaringan tamu atau konfigurasi router yang mengisolasi perangkat dapat memblokir penemuan TV.
 
-## Uji Listen
+## Uji Mendengar (Listen)
 
-Angin Screen menjalankan server HTTPS di TV saat **Mulai Listen** ditekan. Sambungkan TV dan perangkat pengirim ke jaringan lokal yang sama.
+Angin Screen menjalankan server HTTPS di TV saat **Mulai** ditekan pada tab **Mendengar** (*Listen*). Sambungkan TV dan perangkat pengirim ke jaringan lokal yang sama.
 
-1. Buka tab **Listen** di TV, lalu pilih **Mulai Listen**.
-2. Saat pertama kali memakai perangkat pengirim, pindai QR **Pasang sertifikat saat pertama kali** atau buka alamat pengaturan yang ditampilkan di TV. Unduh profil iPhone/iPad atau sertifikat Mac dari halaman itu.
+1. Buka tab **Mendengar** di TV, lalu pilih **Mulai**.
+2. Saat pertama kali memakai perangkat pengirim, pilih **Panduan** di TV lalu buka alamat HTTP pengaturan yang tertera di sana lewat Safari. Unduh profil iPhone/iPad atau sertifikat Mac dari halaman itu.
 3. Di iPhone/iPad, pasang profil dari Pengaturan. Buka **Umum → Mengenai → Pengaturan Kepercayaan Sertifikat**, lalu aktifkan kepercayaan penuh untuk **Angin Screen Listen**. Di Mac, tambahkan sertifikat ke **Akses Rantai Kunci** dan percayai untuk SSL. Lakukan ini hanya untuk TV milikmu di jaringan tepercaya. [Panduan sertifikat Apple](https://support.apple.com/en-us/102390)
-4. Pindai QR penyambungan di TV atau buka alamat **HTTPS** yang ditampilkan dan masukkan PIN enam digit. Pilih **Mulai bicara** di browser dan beri izin mikrofon.
+4. Pindai kode QR HTTPS di TV atau buka alamat **HTTPS** yang ditampilkan dan masukkan PIN enam digit. Ketuk mikrofon atau **Mulai bicara** di browser dan beri izin mikrofon. Halaman web otomatis menjaga layar tetap menyala dan meredupkannya untuk menghemat baterai selama berbicara.
 
-Satu sesi berlangsung hingga 30 menit dan menerima satu mikrofon pada satu waktu. Audio diputar di TV lewat jaringan lokal tanpa disimpan. **Hentikan Listen** menutup server lokal dan membatalkan PIN serta QR. Untuk mencoba bersamaan dengan AirPlay, cerminkan layar Mac dan gunakan iPhone sebagai mikrofon.
+Satu sesi berlangsung hingga 30 menit dan menerima satu mikrofon pada satu waktu. Audio diputar di TV lewat jaringan lokal tanpa disimpan. **Hentikan** menutup server lokal dan membatalkan PIN serta QR. Untuk mencoba bersamaan dengan AirPlay, cerminkan layar Mac dan gunakan iPhone sebagai mikrofon.
 
 Sertifikat lokal disimpan di TV. Jika penyimpanan Angin Screen dihapus atau aplikasi dipasang ulang, buang profil Listen lama di perangkat pengirim dan pasang profil baru dari TV.
 

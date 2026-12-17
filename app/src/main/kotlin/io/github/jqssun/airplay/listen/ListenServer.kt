@@ -197,18 +197,22 @@ internal class ListenServer(
         return when (request.uri) {
             "/" -> response(Status.OK, "text/html; charset=utf-8", """
                 <!doctype html><html lang="id"><head><meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
                 <meta name="theme-color" content="#f5fbff">
-                <title>Angin Screen · Sertifikat Listen</title>
+                <title>Angin Screen · Sertifikat Mendengar</title>
                 <link rel="stylesheet" href="/style.css">
-                </head><body><main>
-                <p class="brand">Angin Screen</p>
+                </head><body><main class="shell">
+                <header class="topbar"><div class="brand"><span class="brand-dot" aria-hidden="true"></span><span>Angin Screen</span></div></header>
+                <section class="hero">
                 <h1>Sertifikat</h1>
-                <p>Gunakan halaman ini di Safari pada jaringan lokal tepercaya. Jika sudah memasang sertifikat TV ini, langsung buka Listen.</p>
-                <p><a href="/angin-listen.mobileconfig"><strong>Unduh profil iPhone atau iPad</strong></a></p>
-                <p>Setelah diizinkan di Safari, pasang profil di <strong>Pengaturan → Profil Diunduh</strong>, lalu buka <strong>Pengaturan → Umum → Mengenai → Pengaturan Kepercayaan Sertifikat</strong> dan aktifkan kepercayaan penuh untuk <strong>Angin Screen Listen</strong>.</p>
-                <p><a href="/angin-listen.cer">Unduh sertifikat Mac (.cer)</a> — tambahkan ke Akses Rantai Kunci dan percayai untuk SSL.</p>
-                <p><a href="$address"><strong>Buka Listen</strong></a> lalu masukkan PIN dari TV atau pindai QR penyambungan.</p>
+                <p class="subtitle">Buka halaman ini di Safari pada jaringan lokal tepercaya agar browser mengizinkan mikrofon.</p>
+                </section>
+                <section class="panel-shell"><div class="panel-core setup-list">
+                <a class="btn btn-primary setup-link" href="/angin-listen.mobileconfig">Unduh profil iPhone atau iPad</a>
+                <p class="status">Setelah diizinkan di Safari, pasang profil di <strong>Pengaturan → Profil Diunduh</strong>, lalu aktifkan kepercayaan penuh untuk <strong>Angin Screen Listen</strong> di <strong>Pengaturan → Umum → Mengenai → Pengaturan Kepercayaan Sertifikat</strong>.</p>
+                <p class="status"><a href="/angin-listen.cer">Unduh sertifikat Mac (.cer)</a> — tambahkan ke Akses Rantai Kunci dan percayai untuk SSL.</p>
+                <p class="status"><a href="$address"><strong>Buka Mendengar</strong></a> lalu pindai QR HTTPS di TV atau masukkan PIN.</p>
+                </div></section>
                 </main></body></html>
             """.trimIndent())
             "/style.css" -> bytes(Status.OK, "text/css; charset=utf-8", styleBytes)

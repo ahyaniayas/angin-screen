@@ -2,27 +2,123 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5fbff">
-  <title>Angin Screen · Listen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5fbff" id="theme-color">
+  <title data-i18n="pageTitle">Angin Screen · Mendengar</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="sender.js"></script>
 </head>
-<body>
-  <main>
-    <p class="brand">Angin Screen</p>
-    <h1>Listen</h1>
-    <p>Kirim suara mikrofon ke TV. Buka Listen di Angin Screen untuk melihat PIN.</p>
-    <form id="connect">
-      <div id="manual">
-        <label for="pin">PIN TV</label>
-        <input id="pin" name="pin" type="text" inputmode="numeric" autocomplete="off"
-          pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+<body data-state="idle" data-dim="false">
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Angin Screen</span>
       </div>
-      <button id="start">Mulai bicara</button>
-      <button id="stop" type="button" disabled>Berhenti</button>
-    </form>
-    <p id="status" role="status"></p>
+      <div class="live-pill" id="badge">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="badge-text" data-i18n="badgeIdle">Siap</span>
+        <span id="timer" class="timer" hidden>00:00</span>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title" data-i18n="heading">Mendengar</h1>
+      <p class="subtitle" data-i18n="subtitle">Kirim suara mikrofon ponsel langsung ke TV di jaringan Wi-Fi yang sama.</p>
+
+      <div class="mic-stage" id="mic-stage" data-level="0">
+        <span class="mic-ring mic-ring-outer" aria-hidden="true"></span>
+        <span class="mic-ring mic-ring-inner" aria-hidden="true"></span>
+        <div class="mic-bezel">
+          <button type="button" id="mic-toggle" class="mic-core" aria-label="Mulai bicara">
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="2.5" width="6" height="11" rx="3"></rect>
+              <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"></path>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+              <line x1="8.5" y1="21" x2="15.5" y2="21"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="mic-hint" id="mic-hint" data-i18n="micHintIdle">Ketuk mikrofon atau tombol di bawah untuk mulai</p>
+    </section>
+
+    <section class="panel-shell">
+      <div class="panel-core">
+        <form id="connect">
+          <div id="qr-ready" class="qr-badge" hidden>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.5 5.5 8.25 13.75 4 9.5"></path>
+            </svg>
+            <span data-i18n="qrPaired">Tautan QR siap disambungkan</span>
+          </div>
+
+          <div id="manual" class="pin-field">
+            <label for="pin" data-i18n="pinLabel">PIN penyambungan TV</label>
+            <input id="pin" name="pin" type="text" inputmode="numeric" autocomplete="one-time-code"
+              placeholder="000000" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+          </div>
+
+          <div class="power-row">
+            <label class="awake-toggle" for="keep-awake">
+              <span class="awake-copy">
+                <span class="awake-title" data-i18n="keepAwakeTitle">Layar tetap menyala</span>
+                <span class="awake-desc" id="awake-desc" data-i18n="keepAwakeDesc">Cegah mikrofon mati &amp; redup otomatis</span>
+              </span>
+              <input id="keep-awake" type="checkbox" checked>
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button id="start" type="submit" class="btn btn-primary">
+              <span data-i18n="startBtn">Mulai bicara</span>
+            </button>
+            <button id="dim-btn" type="button" class="btn btn-dim" hidden>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z"></path>
+              </svg>
+              <span data-i18n="dimBtn">Redupkan</span>
+            </button>
+            <button id="stop" type="button" class="btn btn-stop" disabled hidden>
+              <span data-i18n="stopBtn">Berhenti</span>
+            </button>
+          </div>
+        </form>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <div id="exit-wrap" class="exit-wrap" hidden>
+          <button id="exit-session" type="button" class="btn btn-exit">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.5 17H4.75A1.75 1.75 0 0 1 3 15.25v-10.5C3 3.78 3.78 3 4.75 3H7.5"></path>
+              <path d="M13 14l4-4-4-4"></path>
+              <line x1="17" y1="10" x2="7.5" y2="10"></line>
+            </svg>
+            <span data-i18n="exitReconnectBtn">Keluar sesi ini dan hubungkan ulang</span>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <button type="button" id="dim-overlay" class="dim-overlay" data-level="0" hidden>
+    <span class="dim-hud">
+      <span class="dim-mic-ring">
+        <svg class="dim-mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="2.5" width="6" height="11" rx="3"></rect>
+          <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"></path>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+          <line x1="8.5" y1="21" x2="15.5" y2="21"></line>
+        </svg>
+      </span>
+      <span class="dim-status">
+        <span class="dim-dot" aria-hidden="true"></span>
+        <span data-i18n="dimActiveLabel">Mikrofon aktif · Hemat baterai</span>
+      </span>
+      <span id="dim-timer" class="dim-timer">00:00</span>
+      <span class="dim-wake-hint" data-i18n="dimWakeHint">Ketuk layar di mana saja untuk mencerahkan</span>
+    </span>
+  </button>
 </body>
 </html>
