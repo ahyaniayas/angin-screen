@@ -77,8 +77,10 @@
     <string name="listen_guide_btn">Panduan</string>
     <string name="listen_guide_title">Panduan pemakaian pertama</string>
     <string name="listen_guide_intro">Agar Safari mengizinkan akses mikrofon di jaringan lokal, percayai sertifikat TV ini satu kali di perangkat pengirim:</string>
-    <string name="listen_guide_step_1_active">Buka %1$s di Safari untuk mengunduh profil sertifikat iPhone/iPad atau sertifikat Mac.</string>
-    <string name="listen_guide_step_1_idle">Pilih Mulai di layar Mendengar terlebih dahulu, lalu buka alamat HTTP sertifikat yang muncul di panduan ini lewat Safari.</string>
+    <string name="listen_guide_step_1_active">Pindai QR sertifikat di panduan ini atau buka %1$s di Safari untuk mengunduh profil sertifikat iPhone/iPad atau sertifikat Mac.</string>
+    <string name="listen_guide_step_1_idle">Pilih Mulai di layar Mendengar terlebih dahulu agar kode QR dan alamat HTTP sertifikat muncul di panduan ini.</string>
+    <string name="listen_cert_qr">Kode QR pemasangan sertifikat lokal</string>
+    <string name="listen_cert_qr_caption">QR Sertifikat</string>
     <string name="listen_guide_step_2">Di iPhone atau iPad, pasang profil dari Pengaturan → Profil Diunduh, lalu aktifkan kepercayaan penuh di Pengaturan → Umum → Mengenai → Pengaturan Kepercayaan Sertifikat.</string>
     <string name="listen_guide_step_3">Kembali ke layar Mendengar, pindai kode QR HTTPS di TV, lalu pilih Mulai bicara di browser.</string>
     <string name="listen_guide_note">Sertifikat hanya berlaku untuk TV ini di jaringan lokal. Jika aplikasi dipasang ulang, hapus profil lama dan pasang yang baru.</string>

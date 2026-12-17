@@ -30,6 +30,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
@@ -120,6 +121,7 @@ internal fun ListenScreen(viewModel: MainViewModel, onLocalNetwork: () -> Unit) 
                     receiving = ready.receiving,
                     wide = wide,
                     tv = tv,
+                    qrBlurred = showGuide,
                 )
             } else {
                 IdleListenStage(
@@ -456,6 +458,7 @@ private fun ActiveListenStage(
     receiving: Boolean,
     wide: Boolean,
     tv: Boolean,
+    qrBlurred: Boolean,
 ) {
     if (wide) {
         Row(
@@ -468,6 +471,7 @@ private fun ActiveListenStage(
             HttpsQrCard(
                 pairingUrl = session.pairingUrl,
                 qrSize = if (tv) 164.dp else 152.dp,
+                blurred = qrBlurred,
             )
             SessionDetailsPanel(
                 session = session,
@@ -489,6 +493,7 @@ private fun ActiveListenStage(
             HttpsQrCard(
                 pairingUrl = session.pairingUrl,
                 qrSize = 156.dp,
+                blurred = qrBlurred,
             )
             SessionDetailsPanel(
                 session = session,
@@ -502,11 +507,13 @@ private fun ActiveListenStage(
 }
 
 @Composable
-private fun HttpsQrCard(pairingUrl: String, qrSize: Dp) {
+private fun HttpsQrCard(pairingUrl: String, qrSize: Dp, blurred: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    // Double-bezel physical QR frame
+    // Double-bezel physical QR frame; blurs and lowers contrast while Guide dialog is open
     Box(
         modifier = Modifier
+            .thenIf(blurred) { blur(18.dp) }
+            .graphicsLayer { alpha = if (blurred) 0.28f else 1f }
             .background(colors.surfaceContainerLowest.copy(alpha = 0.6f), RoundedCornerShape(26.dp))
             .border(1.dp, colors.outlineVariant, RoundedCornerShape(26.dp))
             .padding(6.dp),
@@ -522,6 +529,7 @@ private fun HttpsQrCard(pairingUrl: String, qrSize: Dp) {
                 url = pairingUrl,
                 label = stringResource(R.string.listen_qr),
                 size = qrSize,
+                blurred = blurred,
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -682,6 +690,7 @@ private fun LiveMicBadge(receiving: Boolean) {
 private fun ListenGuideDialog(setupAddress: String?, onDismiss: () -> Unit) {
     val closeFocus = remember { FocusRequester() }
     val tv = isTv()
+    val wide = tv || LocalConfiguration.current.screenWidthDp >= 600
     val colors = MaterialTheme.colorScheme
     val buttonShape = RoundedCornerShape(14.dp)
 
@@ -700,57 +709,113 @@ private fun ListenGuideDialog(setupAddress: String?, onDismiss: () -> Unit) {
         ) {
             Surface(
                 modifier = Modifier
-                    .widthIn(max = 540.dp)
+                    .widthIn(max = if (setupAddress != null && wide) 720.dp else 540.dp)
                     .fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 color = colors.surface,
-                shadowElevation = 8.dp,
+                shadowElevation = 10.dp,
             ) {
-                Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.listen_guide_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onSurface,
-                    )
-                    Text(
-                        text = stringResource(R.string.listen_guide_intro),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
-                    )
+                val step1 = if (setupAddress != null) {
+                    stringResource(R.string.listen_guide_step_1_active, setupAddress)
+                } else {
+                    stringResource(R.string.listen_guide_step_1_idle)
+                }
 
-                    val step1 = if (setupAddress != null) {
-                        stringResource(R.string.listen_guide_step_1_active, setupAddress)
-                    } else {
-                        stringResource(R.string.listen_guide_step_1_idle)
-                    }
-                    GuideStepRow(number = "1", text = step1, highlightUrl = setupAddress)
-                    GuideStepRow(number = "2", text = stringResource(R.string.listen_guide_step_2))
-                    GuideStepRow(number = "3", text = stringResource(R.string.listen_guide_step_3))
-
-                    Text(
-                        text = stringResource(R.string.listen_guide_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-
+                if (setupAddress != null && wide) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        FilledTonalButton(
-                            onClick = onDismiss,
-                            modifier = Modifier
-                                .dpadFocus(buttonShape)
-                                .focusRequester(closeFocus),
-                            shape = buttonShape,
+                        CertificateQrCard(setupAddress = setupAddress, qrSize = 140.dp)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Text(stringResource(R.string.dialog_pin_close))
+                            Text(
+                                text = stringResource(R.string.listen_guide_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.listen_guide_intro),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurfaceVariant,
+                            )
+                            GuideStepRow(number = "1", text = step1)
+                            GuideStepRow(number = "2", text = stringResource(R.string.listen_guide_step_2))
+                            GuideStepRow(number = "3", text = stringResource(R.string.listen_guide_step_3))
+                            Text(
+                                text = stringResource(R.string.listen_guide_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                FilledTonalButton(
+                                    onClick = onDismiss,
+                                    modifier = Modifier
+                                        .dpadFocus(buttonShape)
+                                        .focusRequester(closeFocus),
+                                    shape = buttonShape,
+                                ) {
+                                    Text(stringResource(R.string.dialog_pin_close))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.listen_guide_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.listen_guide_intro),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                        )
+                        if (setupAddress != null) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CertificateQrCard(setupAddress = setupAddress, qrSize = 144.dp)
+                            }
+                        }
+                        GuideStepRow(number = "1", text = step1)
+                        GuideStepRow(number = "2", text = stringResource(R.string.listen_guide_step_2))
+                        GuideStepRow(number = "3", text = stringResource(R.string.listen_guide_step_3))
+                        Text(
+                            text = stringResource(R.string.listen_guide_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            FilledTonalButton(
+                                onClick = onDismiss,
+                                modifier = Modifier
+                                    .dpadFocus(buttonShape)
+                                    .focusRequester(closeFocus),
+                                shape = buttonShape,
+                            ) {
+                                Text(stringResource(R.string.dialog_pin_close))
+                            }
                         }
                     }
                 }
@@ -760,64 +825,104 @@ private fun ListenGuideDialog(setupAddress: String?, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun GuideStepRow(number: String, text: String, highlightUrl: String? = null) {
+private fun CertificateQrCard(setupAddress: String, qrSize: Dp) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Top,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(24.dp)
-                .background(colors.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
+                .background(colors.surfaceContainerLow, RoundedCornerShape(22.dp))
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(22.dp))
+                .padding(5.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .background(Color.White, RoundedCornerShape(17.dp))
+                    .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(17.dp))
+                    .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                QrCode(
+                    url = setupAddress,
+                    label = stringResource(R.string.listen_cert_qr),
+                    size = qrSize,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.listen_cert_qr_caption),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF425D7B),
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .background(colors.surfaceContainerLow, RoundedCornerShape(8.dp))
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp))
+                .padding(horizontal = 10.dp, vertical = 4.dp),
         ) {
             Text(
-                text = number,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                text = setupAddress,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelSmall,
                 color = colors.primary,
             )
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurface,
-            )
-            if (highlightUrl != null) {
-                Box(
-                    modifier = Modifier
-                        .background(colors.surfaceContainerLow, RoundedCornerShape(8.dp))
-                        .border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = highlightUrl,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.primary,
-                    )
-                }
-            }
         }
     }
 }
 
 @Composable
-private fun QrCode(url: String, label: String, size: Dp) {
-    val qr = remember(url) {
+private fun GuideStepRow(number: String, text: String) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .background(colors.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = number,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = colors.primary,
+            )
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun QrCode(url: String, label: String, size: Dp, blurred: Boolean = false) {
+    val (sharp, softBlurred) = remember(url) {
         val hints = mapOf(EncodeHintType.MARGIN to 1)
         val matrix = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 512, 512, hints)
         val pixels = IntArray(matrix.width * matrix.height) { index ->
             if (matrix[index % matrix.width, index / matrix.width]) 0xFF102549.toInt()
             else android.graphics.Color.WHITE
         }
-        Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888).asImageBitmap()
+        val crisp = Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
+        // Downsample + upsample with bilinear filtering so blur works on Android 6-11 too and prevents camera scan collision
+        val tiny = Bitmap.createScaledBitmap(crisp, 14, 14, true)
+        val blurredBitmap = Bitmap.createScaledBitmap(tiny, 256, 256, true)
+        if (tiny !== crisp && tiny !== blurredBitmap) tiny.recycle()
+        crisp.asImageBitmap() to blurredBitmap.asImageBitmap()
     }
-    Image(bitmap = qr, contentDescription = label, modifier = Modifier.size(size))
+    Image(
+        bitmap = if (blurred) softBlurred else sharp,
+        contentDescription = if (blurred) null else label,
+        modifier = Modifier.size(size),
+    )
 }

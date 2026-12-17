@@ -39,7 +39,7 @@
     discoveryQuestion: 'Angin Screen does not appear in Screen Mirroring',
     discoveryAnswer: 'Keep Angin Screen open on the TV (or enable Run in background) and connect both devices to the same network. Use your main Wi-Fi network if a guest network isolates devices.',
     listenCertQuestion: 'Setting up the Listen microphone on iPhone or iPad for the first time',
-    listenCertAnswer: 'In the Listen tab on your TV, press Start and open Guide to view the local certificate HTTP address. Open that address in Safari to download the profile, install it in Settings → Profile Downloaded, and enable full trust in Settings → General → About → Certificate Trust Settings. After this one-time setup, simply scan the HTTPS QR code on the TV anytime to start talking.',
+    listenCertAnswer: 'In the Listen tab on your TV, press Start and open Guide to scan the local certificate QR code (or open its HTTP address) in Safari and download the profile. Install it in Settings → Profile Downloaded, and enable full trust in Settings → General → About → Certificate Trust Settings. After this one-time setup, simply scan the main HTTPS QR code on the TV anytime to start talking.',
     permissionQuestion: 'The TV asks for permission to install or update the APK',
     permissionAnswer: 'Open Settings from the prompt, allow the browser (during first install) or Angin Screen (during in-app updates) to install apps, then continue the installation.',
     releases: 'Releases and source code'

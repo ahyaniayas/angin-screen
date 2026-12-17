@@ -265,8 +265,10 @@
     <string name="listen_guide_btn">Guide</string>
     <string name="listen_guide_title">First-time setup guide</string>
     <string name="listen_guide_intro">To let Safari use the microphone on a local network, trust this TV’s certificate once on your sender device:</string>
-    <string name="listen_guide_step_1_active">Open %1$s in Safari to download the iPhone/iPad certificate profile or Mac certificate.</string>
-    <string name="listen_guide_step_1_idle">Press Start on the Listen screen first, then open the certificate HTTP address shown here in Safari.</string>
+    <string name="listen_guide_step_1_active">Scan the certificate QR code here or open %1$s in Safari to download the iPhone/iPad certificate profile or Mac certificate.</string>
+    <string name="listen_guide_step_1_idle">Press Start on the Listen screen first so the certificate QR code and HTTP address appear here.</string>
+    <string name="listen_cert_qr">QR code for local certificate setup</string>
+    <string name="listen_cert_qr_caption">Certificate QR</string>
     <string name="listen_guide_step_2">On iPhone or iPad, install the profile in Settings → Profile Downloaded, then enable full trust in Settings → General → About → Certificate Trust Settings.</string>
     <string name="listen_guide_step_3">Return to the Listen screen, scan the HTTPS QR code on the TV, and tap Start talking in your browser.</string>
     <string name="listen_guide_note">The certificate only applies to this TV on your local network. If the app is reinstalled, remove the old profile and install the new one.</string>
