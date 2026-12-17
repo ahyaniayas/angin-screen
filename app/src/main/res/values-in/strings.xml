@@ -41,4 +41,18 @@
     <string name="quality_smooth">Lancar</string>
     <string name="quality_standard">Standar</string>
     <string name="quality_high">Kualitas</string>
+    <string name="tab_listen">Listen</string>
+    <string name="listen_address">Alamat server Listen (HTTPS)</string>
+    <string name="listen_idle">Masukkan alamat server Listen untuk menerima suara mikrofon.</string>
+    <string name="listen_connecting">Menyambung ke server Listen…</string>
+    <string name="listen_invalid_address">Masukkan alamat server HTTPS yang valid.</string>
+    <string name="listen_unavailable">Gagal tersambung ke server Listen atau memutar audio.</string>
+    <string name="listen_ended">Sesi Listen sudah berakhir.</string>
+    <string name="listen_ready">Menunggu mikrofon. Sesi berlangsung hingga 30 menit.</string>
+    <string name="listen_receiving">Menerima suara mikrofon.</string>
+    <string name="listen_start">Mulai Listen</string>
+    <string name="listen_stop">Hentikan Listen</string>
+    <string name="listen_pairing">Pindai QR atau buka alamat ini dan masukkan PIN.</string>
+    <string name="listen_qr">Kode QR untuk sesi Listen</string>
+    <string name="listen_pin">PIN penyambungan</string>
 </resources>

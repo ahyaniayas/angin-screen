@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5fbff">
+  <title>Angin Screen · Listen</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="sender.js"></script>
+</head>
+<body>
+  <main>
+    <p class="brand">Angin Screen</p>
+    <h1>Listen</h1>
+    <p>Kirim suara mikrofon ke TV. Buka Listen di Angin Screen untuk melihat PIN.</p>
+    <form id="connect">
+      <div id="manual">
+        <label for="pin">PIN TV</label>
+        <input id="pin" name="pin" type="text" inputmode="numeric" autocomplete="off"
+          pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+      </div>
+      <button id="start">Mulai bicara</button>
+      <button id="stop" type="button" disabled>Berhenti</button>
+    </form>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

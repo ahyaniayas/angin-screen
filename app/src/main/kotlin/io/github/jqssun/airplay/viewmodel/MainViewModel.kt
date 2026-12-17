@@ -15,6 +15,7 @@ import io.github.jqssun.airplay.Pref
 import io.github.jqssun.airplay.Prefs
 import io.github.jqssun.airplay.audio.TrackInfo
 import io.github.jqssun.airplay.get
+import io.github.jqssun.airplay.listen.ListenReceiver
 import io.github.jqssun.airplay.observe
 import io.github.jqssun.airplay.service.AirPlayService
 import io.github.jqssun.airplay.service.AirPlayService.ServerState
@@ -81,6 +82,13 @@ data class DebugInfo(
 class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app) {
 
     private val prefs = app.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE)
+    internal val listenReceiver = ListenReceiver(viewModelScope)
+    internal val listenAddress: String
+        get() = prefs.getString("listen_address", "").orEmpty()
+
+    internal fun startListen(address: String) {
+        listenReceiver.start(address)?.let { origin -> prefs.edit { putString("listen_address", origin) } }
+    }
     private val logFile = File(app.filesDir, "airplay_logs.txt")
     private var service: AirPlayService? = null
     val dacpPlayer: Player? get() = service?.dacpPlayer

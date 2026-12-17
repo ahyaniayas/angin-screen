@@ -35,8 +35,8 @@ android {
         applicationId = "io.github.ahyaniayas.anginscreen"
         minSdk = 23
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.1.7"
+        versionCode = 9
+        versionName = "0.1.8"
 
         externalNativeBuild {
             cmake {
@@ -143,6 +143,7 @@ dependencies {
     implementation(libs.media3.transformer)
     implementation(libs.kotlinx.coroutines)
     implementation(libs.oboe)
+    implementation("com.google.zxing:core:3.5.4")
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

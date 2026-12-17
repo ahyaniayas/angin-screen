@@ -20,6 +20,21 @@ APK universal ini menargetkan Google TV dan Android TV berbasis Android 6.0/API 
 - Mirroring memakai decoder video Android dan menyertakan audio. Layar mengikuti rasio konten sumber.
 - Jika TV tidak muncul, periksa jaringan kedua perangkat. Jaringan tamu atau konfigurasi router yang mengisolasi perangkat dapat memblokir penemuan TV.
 
+## Uji Listen
+
+Listen menerima mikrofon dari Safari atau browser lain sambil AirPlay tetap berjalan. Halaman pengirim perlu HTTPS agar browser bisa mengakses mikrofon.
+
+1. Jalankan `node listen/server.mjs` dengan Node.js 22 atau lebih baru. Server bawaan mendengarkan di `127.0.0.1:8787`.
+2. Sediakan alamat HTTPS yang bisa dibuka oleh TV dan perangkat pengirim. Untuk uji sementara, jalankan `cloudflared tunnel --url http://127.0.0.1:8787` di terminal kedua dan gunakan alamat HTTPS yang dicetak. [Panduan Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+3. Di TV, buka tab **Listen**, masukkan alamat HTTPS server, lalu pilih **Mulai Listen**. Pindai QR dari iPhone atau buka alamat yang ditampilkan di Mac dan masukkan PIN enam digit.
+4. Pilih **Mulai bicara** dan beri izin mikrofon. Untuk mencoba bersamaan dengan AirPlay, mulai pencerminan dari Mac dan gunakan iPhone sebagai mikrofon.
+
+Sesi bertahan hingga 30 menit dan menerima satu mikrofon pada satu waktu. Server meneruskan audio ke TV secara langsung tanpa menyimpan rekaman. Menekan **Hentikan Listen** di TV mengakhiri sesi dan membatalkan PIN serta QR.
+
+Untuk hosting sendiri, set `LISTEN_CERT` dan `LISTEN_KEY` ke berkas PEM dengan sertifikat HTTPS yang dipercaya kedua perangkat. Gunakan `LISTEN_HOST` dan `LISTEN_PORT` untuk menentukan alamat bind dan port. Jika memakai proxy HTTPS, arahkan ke port 8787 dan nonaktifkan buffering untuk aliran `/listen/api/receiver`.
+
+Untuk uji lokal dari browser di komputer pengembangan, sambungkan TV/emulator lewat ADB, jalankan `adb reverse tcp:8787 tcp:8787`, lalu gunakan `http://127.0.0.1:8787` di TV dan buka `http://127.0.0.1:8787/listen/` di browser komputer. Untuk menguji iPhone fisik, gunakan alamat HTTPS pada langkah 2.
+
 ## Bangun dari sumber
 
 Gunakan JDK 21, SDK Android 37.0, Build Tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1, dan Git. Build native memerlukan Python 3, Perl, patch, dan make.

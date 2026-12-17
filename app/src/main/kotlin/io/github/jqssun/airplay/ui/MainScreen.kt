@@ -86,6 +86,7 @@ import kotlinx.coroutines.delay
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector? = null) {
     OVERVIEW(R.string.tab_overview),
+    LISTEN(R.string.tab_listen, Icons.Default.Mic),
     LOGS(R.string.tab_logs, Icons.AutoMirrored.Filled.Article),
     SETTINGS(R.string.tab_settings, Icons.Default.Settings)
 }
@@ -584,6 +585,7 @@ private fun TabContent(
             onFullscreen = onFullscreen, onPip = onPip, onLocalNetwork = onLocalNetwork, showAudioMode = showAudioMode
         )
         Tab.LOGS -> LogsScreen(viewModel)
+        Tab.LISTEN -> ListenScreen(viewModel)
         Tab.SETTINGS -> SettingsScreen(viewModel)
     }
 }
