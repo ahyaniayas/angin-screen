@@ -35,8 +35,8 @@ android {
         applicationId = "io.github.ahyaniayas.anginscreen"
         minSdk = 23
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.1.8"
+        versionCode = 10
+        versionName = "0.1.9"
 
         externalNativeBuild {
             cmake {
@@ -100,6 +100,32 @@ android {
     }
 }
 
+abstract class PrepareListenAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val senderFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun copySender() {
+        val directory = output.dir("listen").get().asFile
+        senderFiles.forEach { source -> source.copyTo(directory.resolve(source.name), overwrite = true) }
+    }
+}
+
+val prepareListenAssets by tasks.registering(PrepareListenAssets::class) {
+    senderFiles.from(rootProject.fileTree("listen") {
+        include("index.html", "sender.js", "capture.js", "style.css")
+    })
+    output.set(layout.buildDirectory.dir("generated/listen-assets"))
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(prepareListenAssets, PrepareListenAssets::output)
+}
+
 val uxPlayPatches = file("src/main/cpp/patches/UxPlay")
 val prepareUxPlay by tasks.registering(Sync::class) {
     from("src/main/cpp/third_party/UxPlay") {
@@ -144,6 +170,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines)
     implementation(libs.oboe)
     implementation("com.google.zxing:core:3.5.4")
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.83")
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
@@ -156,4 +184,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

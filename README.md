@@ -22,18 +22,16 @@ APK universal ini menargetkan Google TV dan Android TV berbasis Android 6.0/API 
 
 ## Uji Listen
 
-Listen menerima mikrofon dari Safari atau browser lain sambil AirPlay tetap berjalan. Halaman pengirim perlu HTTPS agar browser bisa mengakses mikrofon.
+Angin Screen menjalankan server HTTPS di TV saat **Mulai Listen** ditekan. Sambungkan TV dan perangkat pengirim ke jaringan lokal yang sama.
 
-1. Jalankan `node listen/server.mjs` dengan Node.js 22 atau lebih baru. Server bawaan mendengarkan di `127.0.0.1:8787`.
-2. Sediakan alamat HTTPS yang bisa dibuka oleh TV dan perangkat pengirim. Untuk uji sementara, jalankan `cloudflared tunnel --url http://127.0.0.1:8787` di terminal kedua dan gunakan alamat HTTPS yang dicetak. [Panduan Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
-3. Di TV, buka tab **Listen**, masukkan alamat HTTPS server, lalu pilih **Mulai Listen**. Pindai QR dari iPhone atau buka alamat yang ditampilkan di Mac dan masukkan PIN enam digit.
-4. Pilih **Mulai bicara** dan beri izin mikrofon. Untuk mencoba bersamaan dengan AirPlay, mulai pencerminan dari Mac dan gunakan iPhone sebagai mikrofon.
+1. Buka tab **Listen** di TV, lalu pilih **Mulai Listen**.
+2. Saat pertama kali memakai perangkat pengirim, pindai QR **Pasang sertifikat saat pertama kali** atau buka alamat pengaturan yang ditampilkan di TV. Unduh profil iPhone/iPad atau sertifikat Mac dari halaman itu.
+3. Di iPhone/iPad, pasang profil dari Pengaturan. Buka **Umum → Mengenai → Pengaturan Kepercayaan Sertifikat**, lalu aktifkan kepercayaan penuh untuk **Angin Screen Listen**. Di Mac, tambahkan sertifikat ke **Akses Rantai Kunci** dan percayai untuk SSL. Lakukan ini hanya untuk TV milikmu di jaringan tepercaya. [Panduan sertifikat Apple](https://support.apple.com/en-us/102390)
+4. Pindai QR penyambungan di TV atau buka alamat **HTTPS** yang ditampilkan dan masukkan PIN enam digit. Pilih **Mulai bicara** di browser dan beri izin mikrofon.
 
-Sesi bertahan hingga 30 menit dan menerima satu mikrofon pada satu waktu. Server meneruskan audio ke TV secara langsung tanpa menyimpan rekaman. Menekan **Hentikan Listen** di TV mengakhiri sesi dan membatalkan PIN serta QR.
+Satu sesi berlangsung hingga 30 menit dan menerima satu mikrofon pada satu waktu. Audio diputar di TV lewat jaringan lokal tanpa disimpan. **Hentikan Listen** menutup server lokal dan membatalkan PIN serta QR. Untuk mencoba bersamaan dengan AirPlay, cerminkan layar Mac dan gunakan iPhone sebagai mikrofon.
 
-Untuk hosting sendiri, set `LISTEN_CERT` dan `LISTEN_KEY` ke berkas PEM dengan sertifikat HTTPS yang dipercaya kedua perangkat. Gunakan `LISTEN_HOST` dan `LISTEN_PORT` untuk menentukan alamat bind dan port. Jika memakai proxy HTTPS, arahkan ke port 8787 dan nonaktifkan buffering untuk aliran `/listen/api/receiver`.
-
-Untuk uji lokal dari browser di komputer pengembangan, sambungkan TV/emulator lewat ADB, jalankan `adb reverse tcp:8787 tcp:8787`, lalu gunakan `http://127.0.0.1:8787` di TV dan buka `http://127.0.0.1:8787/listen/` di browser komputer. Untuk menguji iPhone fisik, gunakan alamat HTTPS pada langkah 2.
+Sertifikat lokal disimpan di TV. Jika penyimpanan Angin Screen dihapus atau aplikasi dipasang ulang, buang profil Listen lama di perangkat pengirim dan pasang profil baru dari TV.
 
 ## Bangun dari sumber
 

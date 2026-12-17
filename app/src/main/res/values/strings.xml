@@ -232,11 +232,10 @@
     <string name="debug_audio_decode">Decode: %1$s</string>
     <string name="debug_clients">Senders: %1$d</string>
     <string name="tab_listen">Listen</string>
-    <string name="listen_address">Listen server address (HTTPS)</string>
-    <string name="listen_idle">Enter the address of the Listen server to receive microphone audio.</string>
-    <string name="listen_connecting">Connecting to the Listen server…</string>
-    <string name="listen_invalid_address">Enter a valid HTTPS server address.</string>
-    <string name="listen_unavailable">Could not connect to the Listen server or play audio.</string>
+    <string name="listen_idle">Start Listen to receive microphone audio through the local network.</string>
+    <string name="listen_connecting">Starting Listen server…</string>
+    <string name="listen_no_network">Connect the TV and the sender to the same Wi-Fi or local network.</string>
+    <string name="listen_unavailable">Could not start the Listen server or play audio.</string>
     <string name="listen_ended">The Listen session ended.</string>
     <string name="listen_ready">Waiting for a microphone. The session lasts up to 30 minutes.</string>
     <string name="listen_receiving">Receiving microphone audio.</string>
@@ -245,4 +244,6 @@
     <string name="listen_pairing">Scan the QR code or open this address and enter the PIN.</string>
     <string name="listen_qr">QR code for the Listen session</string>
     <string name="listen_pin">Pairing PIN</string>
+    <string name="listen_setup">Install certificate on first use</string>
+    <string name="listen_allow_network">Allow local network access</string>
 </resources>

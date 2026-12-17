@@ -82,13 +82,7 @@ data class DebugInfo(
 class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app) {
 
     private val prefs = app.getSharedPreferences(Prefs.NAME, Context.MODE_PRIVATE)
-    internal val listenReceiver = ListenReceiver(viewModelScope)
-    internal val listenAddress: String
-        get() = prefs.getString("listen_address", "").orEmpty()
-
-    internal fun startListen(address: String) {
-        listenReceiver.start(address)?.let { origin -> prefs.edit { putString("listen_address", origin) } }
-    }
+    internal val listenReceiver = ListenReceiver(app, viewModelScope)
     private val logFile = File(app.filesDir, "airplay_logs.txt")
     private var service: AirPlayService? = null
     val dacpPlayer: Player? get() = service?.dacpPlayer

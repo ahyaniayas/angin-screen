@@ -585,7 +585,7 @@ private fun TabContent(
             onFullscreen = onFullscreen, onPip = onPip, onLocalNetwork = onLocalNetwork, showAudioMode = showAudioMode
         )
         Tab.LOGS -> LogsScreen(viewModel)
-        Tab.LISTEN -> ListenScreen(viewModel)
+        Tab.LISTEN -> ListenScreen(viewModel, onLocalNetwork)
         Tab.SETTINGS -> SettingsScreen(viewModel)
     }
 }
