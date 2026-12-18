@@ -16,7 +16,7 @@ val patchedUxPlay = layout.buildDirectory.dir("patched-uxplay")
 val allAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
 
 android {
-    namespace = "io.github.jqssun.airplay"
+    namespace = "io.github.ahyaniayas.anginscreen"
     compileSdk = 37
     ndkVersion = "27.0.12077973"
 
@@ -35,8 +35,8 @@ android {
         applicationId = "io.github.ahyaniayas.anginscreen"
         minSdk = 23
         targetSdk = 37
-        versionCode = 13
-        versionName = "0.1.12"
+        versionCode = 14
+        versionName = "0.1.13"
 
         externalNativeBuild {
             cmake {

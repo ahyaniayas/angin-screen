@@ -14,7 +14,7 @@
     intro: 'Mirror your iPhone, iPad, or Mac screen with built-in AirPlay, or turn your phone into a wireless TV microphone with Listen mode. Just connect to the same Wi-Fi network.',
     download: 'Download APK',
     guide: 'Installation guide',
-    openSource: 'Free, ad-free, open source (GPLv3) · Latest v0.1.12',
+    openSource: 'Free, ad-free, open source (GPLv3) · Latest v0.1.13',
     featuresHeading: 'Built for the living room',
     featuresIntro: 'Designed for TV remotes, lightweight to run, and powered completely over your local network with no external servers.',
     featureMirrorTitle: 'AirPlay Screen & Audio Mirroring',
